@@ -1,8 +1,10 @@
 use std::path::PathBuf;
 
+use l8_core::artwork::store::ArtworkStore;
 use l8_core::launcher::{LaunchPlan, plan_launch};
 use l8_core::library::{
-    FolderScanReport, GameDetail, GameSummary, LibraryRepository, ScanReport, scan_libraries, sync_owned_steam_library,
+    FolderScanReport, GameDetail, GameRemoval, GameSummary, LibraryRepository, ScanReport, scan_libraries,
+    sync_owned_steam_library,
 };
 use l8_core::platforms::epic::EpicProvider;
 use l8_core::platforms::gog::GogProvider;
@@ -170,6 +172,38 @@ pub async fn set_favorite(
     favorite: bool,
 ) -> CommandResult<GameSummary> {
     let game = LibraryRepository::new(&state.db).set_favorite(game_id, favorite)?;
+    events::library_changed(&app);
+    Ok(game)
+}
+
+/// Takes a game out of the library (see [`LibraryRepository::remove_game`]). Refused while the game runs,
+/// and under the snapshot lock so no snapshot of it can start halfway through.
+#[tauri::command]
+pub async fn remove_game(app: AppHandle, game_id: i64) -> CommandResult<GameRemoval> {
+    let removal = blocking(&app, move |state| {
+        state.ensure_not_running(game_id)?;
+        let _guard = state.snapshot_lock()?;
+        let removal = LibraryRepository::new(&state.db).remove_game(game_id)?;
+        if removal == GameRemoval::Deleted {
+            ArtworkStore::new(&state.db, state.artwork_root()).remove_game_folder(game_id);
+        }
+        Ok(removal)
+    })
+    .await?;
+    events::library_changed(&app);
+    Ok(removal)
+}
+
+/// Removed games that were kept (hidden), for Settings › Game libraries.
+#[tauri::command]
+pub async fn list_hidden_games(state: State<'_, AppState>) -> CommandResult<Vec<GameSummary>> {
+    Ok(LibraryRepository::new(&state.db).hidden_games()?)
+}
+
+/// Puts a removed game back in the library.
+#[tauri::command]
+pub async fn restore_game(app: AppHandle, state: State<'_, AppState>, game_id: i64) -> CommandResult<GameSummary> {
+    let game = LibraryRepository::new(&state.db).restore_game(game_id)?;
     events::library_changed(&app);
     Ok(game)
 }

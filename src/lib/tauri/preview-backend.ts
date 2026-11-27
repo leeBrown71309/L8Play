@@ -43,6 +43,8 @@ function applyPatch(current: AppSettings, patch: SettingsPatch): AppSettings {
 }
 
 let library: GameSummary[] = sampleLibrary();
+/** Games removed in the preview, kept so Settings can put them back. */
+let hiddenGames: GameSummary[] = [];
 let snapshots: SnapshotSummary[] = sampleSnapshots(null);
 let artworkKeySaved = false;
 let steamKeySaved = false;
@@ -117,6 +119,21 @@ const handlers: Handlers = {
   set_favorite: ({ gameId, favorite }) => {
     library = library.map((game) => (game.id === gameId ? { ...game, favorite } : game));
     return findGame(gameId);
+  },
+  remove_game: ({ gameId }) => {
+    const game = findGame(gameId);
+    library = library.filter((candidate) => candidate.id !== gameId);
+    const keep = game.platform !== "standalone" || snapshots.some((snapshot) => snapshot.gameId === gameId);
+    if (keep) hiddenGames = [...hiddenGames, { ...game, favorite: false }];
+    return keep ? "hidden" : "deleted";
+  },
+  list_hidden_games: () => hiddenGames,
+  restore_game: ({ gameId }) => {
+    const game = hiddenGames.find((candidate) => candidate.id === gameId);
+    if (!game) throw new AppError("not_found", `game ${gameId}`);
+    hiddenGames = hiddenGames.filter((candidate) => candidate.id !== gameId);
+    library = [...library, game].sort((a, b) => a.title.localeCompare(b.title));
+    return game;
   },
   add_standalone_game: () => {
     throw new AppError("validation", DESKTOP_ONLY);

@@ -18,6 +18,7 @@ import type { DetectionOutcome } from "@/lib/bindings/DetectionOutcome";
 import type { FindSavesOutcome } from "@/lib/bindings/FindSavesOutcome";
 import type { FolderScanReport } from "@/lib/bindings/FolderScanReport";
 import type { GameDetail } from "@/lib/bindings/GameDetail";
+import type { GameRemoval } from "@/lib/bindings/GameRemoval";
 import type { GameSaveStatus } from "@/lib/bindings/GameSaveStatus";
 import type { GameSummary } from "@/lib/bindings/GameSummary";
 import type { ImportGameRequest } from "@/lib/bindings/ImportGameRequest";
@@ -57,6 +58,9 @@ export interface CommandMap {
   get_link_candidates: { args: { gameId: number }; result: GameSummary[] };
   link_archived_game: { args: { archivedId: number; targetId: number }; result: GameSummary };
   set_favorite: { args: { gameId: number; favorite: boolean }; result: GameSummary };
+  remove_game: { args: { gameId: number }; result: GameRemoval };
+  list_hidden_games: { args: undefined; result: GameSummary[] };
+  restore_game: { args: { gameId: number }; result: GameSummary };
   add_standalone_game: { args: { executablePath: string; title: string | null }; result: GameSummary };
   scan_game_folder: { args: { folder: string }; result: FolderScanReport };
   add_games: { args: { games: NewGameInput[] }; result: AddGamesReport };
@@ -160,6 +164,9 @@ export const getLinkCandidates = (gameId: number) => call("get_link_candidates",
 export const linkArchivedGame = (archivedId: number, targetId: number) =>
   call("link_archived_game", { archivedId, targetId });
 export const setFavorite = (gameId: number, favorite: boolean) => call("set_favorite", { gameId, favorite });
+export const removeGame = (gameId: number) => call("remove_game", { gameId });
+export const listHiddenGames = () => call("list_hidden_games");
+export const restoreGame = (gameId: number) => call("restore_game", { gameId });
 export const addStandaloneGame = (executablePath: string, title: string | null = null) =>
   call("add_standalone_game", { executablePath, title });
 export const scanGameFolder = (folder: string) => call("scan_game_folder", { folder });

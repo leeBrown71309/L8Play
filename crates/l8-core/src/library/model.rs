@@ -32,6 +32,18 @@ pub struct GameSummary {
     pub artwork: ArtworkUrls,
 }
 
+/// What removing a game from the library did.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum GameRemoval {
+    /// A game added by hand, with no snapshot: its row is gone for good (re-adding it starts fresh).
+    Deleted,
+    /// A launcher's game, or one with snapshots: it is hidden, so scans never bring it back and its
+    /// saves stay safe. Settings › Game libraries can put it back.
+    Hidden,
+}
+
 /// Everything the game details page shows.
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]

@@ -13,6 +13,6 @@ mod slug;
 
 pub use artwork::ArtworkUrls;
 pub use exe_scan::{ExecutableChoice, FolderScanReport, GameFolderCandidate, scan_game_folder};
-pub use model::{GameDetail, GameSummary, LaunchTarget, PlatformScan, ScanReport, WatchedGame};
+pub use model::{GameDetail, GameRemoval, GameSummary, LaunchTarget, PlatformScan, ScanReport, WatchedGame};
 pub use repository::{AddedGame, LibraryRepository, MetadataPatch};
 pub use scan::{OwnedSync, scan_libraries, sync_owned_steam_library};

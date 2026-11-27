@@ -14,6 +14,7 @@ import { GameOverview } from "@/features/game-details/GameOverview";
 import { LinkSavesBanner } from "@/features/game-details/LinkSavesBanner";
 import { PropertiesPanel } from "@/features/game-details/PropertiesPanel";
 import "@/features/game-details/game-details.css";
+import { RemoveGameDialog } from "@/features/library/RemoveGameDialog";
 import { useGame, useRunningGames } from "@/features/library/use-library";
 import { CreateSnapshotDialog } from "@/features/saves/CreateSnapshotDialog";
 import { DeleteSnapshotDialog } from "@/features/saves/DeleteSnapshotDialog";
@@ -37,6 +38,7 @@ export function GameDetailsPage() {
   const [creating, setCreating] = useState(false);
   const [restoring, setRestoring] = useState<SnapshotSummary | null>(null);
   const [deleting, setDeleting] = useState<SnapshotSummary | null>(null);
+  const [removing, setRemoving] = useState(false);
 
   if (isPending) return <Skeleton className="h-[360px] rounded-lg" />;
   if (isError) {
@@ -67,6 +69,7 @@ export function GameDetailsPage() {
         protection={{ local: copies.onPc > 0, cloud: copies.inDrive > 0 }}
         canSnapshot={(status?.locationCount ?? 0) > 0}
         onCreateSnapshot={() => setCreating(true)}
+        onRemove={() => setRemoving(true)}
         tabs={
           <Tabs<DetailsTab>
             tone="stage"
@@ -110,6 +113,13 @@ export function GameDetailsPage() {
       <CreateSnapshotDialog game={game} running={running} open={creating} onOpenChange={setCreating} />
       <RestoreSnapshotDialog snapshot={restoring} running={running} onClose={() => setRestoring(null)} />
       <DeleteSnapshotDialog snapshot={deleting} onClose={() => setDeleting(null)} />
+      <RemoveGameDialog
+        game={game}
+        snapshotCount={list?.length ?? 0}
+        running={running}
+        open={removing}
+        onOpenChange={setRemoving}
+      />
     </div>
   );
 }

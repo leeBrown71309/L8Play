@@ -4,6 +4,8 @@ export const queryKeys = {
   appInfo: ["app-info"] as const,
   games: ["games"] as const,
   game: (gameId: number) => ["games", gameId] as const,
+  /** Removed games that were kept (hidden); under `games` so library changes refresh it. */
+  hiddenGames: ["games", "hidden"] as const,
   runningGames: ["running-games"] as const,
   /** Installed games a saves-only game could be joined to. */
   linkCandidates: (gameId: number) => ["games", gameId, "link-candidates"] as const,

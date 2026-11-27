@@ -11,7 +11,7 @@ use crate::db::Database;
 use crate::error::{CoreError, CoreResult};
 use crate::library::paths::{dunce_canonicalize, path_key};
 use crate::library::slug::{slugify, sort_title};
-use crate::library::{ArtworkUrls, GameDetail, GameSummary, LaunchTarget, WatchedGame};
+use crate::library::{ArtworkUrls, GameDetail, GameRemoval, GameSummary, LaunchTarget, WatchedGame};
 use crate::platforms::steam_owned::OwnedGame;
 use crate::platforms::{Discovery, Platform};
 use crate::saves::normalize_path;
@@ -225,7 +225,8 @@ impl<'db> LibraryRepository<'db> {
             )
             .optional()?;
         if let Some(game_id) = existing {
-            let game = self.summary(game_id)?.ok_or_else(|| CoreError::NotFound(format!("game {game_id}")))?;
+            // Adding a removed (hidden) game again is the way back: it reappears with its history.
+            let game = self.restore_game(game_id)?;
             return Ok(AddedGame { game, created: false });
         }
 
@@ -269,7 +270,8 @@ impl<'db> LibraryRepository<'db> {
             })
             .optional()?;
         if let Some(game_id) = existing {
-            let game = self.summary(game_id)?.ok_or_else(|| CoreError::NotFound(format!("game {game_id}")))?;
+            // Importing saves for a removed game shows it again: its snapshots would be unreachable otherwise.
+            let game = self.restore_game(game_id)?;
             return Ok(AddedGame { game, created: false });
         }
         let game_id = {
@@ -350,10 +352,65 @@ impl<'db> LibraryRepository<'db> {
         self.summary(target_id)?.ok_or_else(|| CoreError::NotFound(format!("game {target_id}")))
     }
 
+    /// Takes a game out of the library.
+    ///
+    /// A game added by hand that has no snapshot is deleted outright: nothing would be lost. Any other
+    /// game is only hidden. A launcher's game would come back with the next scan if its row were
+    /// deleted, and snapshots are the user's saves, which removing a game must never destroy.
+    pub fn remove_game(&self, game_id: i64) -> CoreResult<GameRemoval> {
+        let mut connection = self.db.connection()?;
+        let tx = connection.transaction()?;
+        let platform: Option<String> =
+            tx.query_row("SELECT platform_id FROM games WHERE id = ?1", [game_id], |row| row.get(0)).optional()?;
+        let platform = platform.ok_or_else(|| CoreError::NotFound(format!("game {game_id}")))?;
+        // Every snapshot row counts, even one marked deleted: it still points at the game.
+        let has_snapshots: bool = tx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM snapshots WHERE game_id = ?1)
+                 OR EXISTS(SELECT 1 FROM sync_conflicts WHERE game_id = ?1)",
+            [game_id],
+            |row| row.get(0),
+        )?;
+        let outcome = if platform == Platform::Standalone.as_db_id() && !has_snapshots {
+            // Installations, artwork rows, lookups, sessions and save locations cascade.
+            tx.execute("DELETE FROM games WHERE id = ?1", [game_id])?;
+            GameRemoval::Deleted
+        } else {
+            tx.execute(
+                "UPDATE games SET is_hidden = 1, is_favorite = 0, updated_at = ?2 WHERE id = ?1",
+                params![game_id, now_rfc3339()],
+            )?;
+            GameRemoval::Hidden
+        };
+        tx.commit()?;
+        tracing::info!(game_id, ?outcome, "game removed from the library");
+        Ok(outcome)
+    }
+
+    /// Games the user removed but that were kept (hidden), for the list that can put them back.
+    pub fn hidden_games(&self) -> CoreResult<Vec<GameSummary>> {
+        self.list_where("g.is_hidden = 1")
+    }
+
+    /// Puts a removed game back in the library.
+    pub fn restore_game(&self, game_id: i64) -> CoreResult<GameSummary> {
+        let changed = self.db.connection()?.execute(
+            "UPDATE games SET is_hidden = 0, updated_at = ?2 WHERE id = ?1",
+            params![game_id, now_rfc3339()],
+        )?;
+        if changed == 0 {
+            return Err(CoreError::NotFound(format!("game {game_id}")));
+        }
+        self.summary(game_id)?.ok_or_else(|| CoreError::NotFound(format!("game {game_id}")))
+    }
+
     pub fn list(&self) -> CoreResult<Vec<GameSummary>> {
+        self.list_where("g.is_hidden = 0")
+    }
+
+    /// Summaries matching a fixed SQL condition (never user input), sorted by title, with local artwork.
+    fn list_where(&self, condition: &'static str) -> CoreResult<Vec<GameSummary>> {
         let connection = self.db.connection()?;
-        let mut statement =
-            connection.prepare(&format!("{SUMMARY_SELECT} WHERE g.is_hidden = 0 ORDER BY g.sort_title"))?;
+        let mut statement = connection.prepare(&format!("{SUMMARY_SELECT} WHERE {condition} ORDER BY g.sort_title"))?;
         let mut games = statement.query_map([], summary_from_row)?.collect::<Result<Vec<_>, _>>()?;
         let local = active_art_by_game(&connection)?;
         for game in &mut games {
@@ -460,8 +517,11 @@ impl<'db> LibraryRepository<'db> {
     /// Installed games and their folders, for the process monitor.
     pub fn watched_games(&self) -> CoreResult<Vec<WatchedGame>> {
         let connection = self.db.connection()?;
-        let mut statement =
-            connection.prepare("SELECT game_id, install_path FROM installations WHERE is_installed = 1")?;
+        // A removed game is no longer followed: no session, playtime or automatic snapshot.
+        let mut statement = connection.prepare(
+            "SELECT i.game_id, i.install_path FROM installations i JOIN games g ON g.id = i.game_id
+             WHERE i.is_installed = 1 AND g.is_hidden = 0",
+        )?;
         let games = statement
             .query_map([], |row| {
                 Ok(WatchedGame { game_id: row.get(0)?, install_path: PathBuf::from(row.get::<_, String>(1)?) })
@@ -935,6 +995,71 @@ mod tests {
         let game_id = repo.list()?[0].id;
         assert!(repo.set_favorite(game_id, true)?.favorite);
         assert!(matches!(repo.set_favorite(9_999, true), Err(CoreError::NotFound(_))));
+        Ok(())
+    }
+
+    #[test]
+    fn a_hand_added_game_without_snapshots_is_deleted() -> Result<(), Box<dyn std::error::Error>> {
+        let dir = tempfile::tempdir()?;
+        let exe = dir.path().join("wrong_pick.exe");
+        std::fs::write(&exe, b"MZ")?;
+        let db = Database::open_in_memory()?;
+        let repo = LibraryRepository::new(&db);
+        let game = repo.add_standalone(&exe, None)?;
+
+        assert_eq!(repo.remove_game(game.id)?, GameRemoval::Deleted);
+        assert!(repo.summary(game.id)?.is_none());
+        assert!(repo.list()?.is_empty() && repo.hidden_games()?.is_empty());
+        assert!(matches!(repo.remove_game(game.id), Err(CoreError::NotFound(_))));
+        Ok(())
+    }
+
+    #[test]
+    fn a_launcher_game_is_hidden_and_stays_hidden_through_scans() -> CoreResult<()> {
+        let db = Database::open_in_memory()?;
+        let repo = LibraryRepository::new(&db);
+        repo.merge_discovery(Platform::Steam, &discovery(vec![steam_game("814380", "Sekiro")]))?;
+        let game_id = repo.list()?[0].id;
+        repo.set_favorite(game_id, true)?;
+
+        assert_eq!(repo.remove_game(game_id)?, GameRemoval::Hidden);
+        repo.merge_discovery(Platform::Steam, &discovery(vec![steam_game("814380", "Sekiro")]))?;
+        repo.merge_owned_steam(&[owned("814380", "Sekiro", None)])?;
+        assert!(repo.list()?.is_empty(), "a scan must not bring a removed game back");
+        assert!(repo.watched_games()?.is_empty(), "a removed game is not followed");
+        assert_eq!(repo.hidden_games()?.len(), 1);
+
+        let restored = repo.restore_game(game_id)?;
+        assert!(!restored.favorite, "removal clears the favorite");
+        assert_eq!(repo.list()?.len(), 1);
+        assert!(repo.hidden_games()?.is_empty());
+        Ok(())
+    }
+
+    #[test]
+    fn a_hand_added_game_with_snapshots_is_only_hidden() -> Result<(), Box<dyn std::error::Error>> {
+        let dir = tempfile::tempdir()?;
+        let exe = dir.path().join("kept.exe");
+        std::fs::write(&exe, b"MZ")?;
+        let db = Database::open_in_memory()?;
+        let repo = LibraryRepository::new(&db);
+        let game = repo.add_standalone(&exe, None)?;
+        let connection = db.connection()?;
+        connection.execute("INSERT INTO devices (id, name, is_current) VALUES ('d1', 'PC', 1)", [])?;
+        connection.execute(
+            "INSERT INTO snapshots (id, game_id, name, kind, status, device_id, archive_size, archive_sha256,
+                                    total_files, total_bytes, created_at)
+             VALUES ('s1', ?1, 'Before boss', 'manual', 'ready', 'd1', 1, 'x', 1, 1, '2026-11-26T10:00:00Z')",
+            [game.id],
+        )?;
+        drop(connection);
+
+        assert_eq!(repo.remove_game(game.id)?, GameRemoval::Hidden);
+        assert!(repo.list()?.is_empty());
+        // Adding the same executable again is the way back.
+        let again = repo.add_standalone(&exe, None)?;
+        assert_eq!(again.id, game.id);
+        assert_eq!(repo.list()?.len(), 1);
         Ok(())
     }
 
