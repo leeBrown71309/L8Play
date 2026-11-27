@@ -2,7 +2,7 @@
   "Show games I own but haven’t installed": "Afficher les jeux que je possède mais n’ai pas installés",
   "Your Steam profile’s game details are private: set them to public to list owned games.": "Les détails de jeux de votre profil Steam sont privés : passez-les en public pour lister les jeux possédés.",
   "Steam’s profile page could not be read just now. Scan again later.": "La page de profil Steam n’a pas pu être lue pour l’instant. Relancez un scan plus tard.",
-  "Lists the games your Steam account owns, read from Steam with your own free Steam Web API key or from your public profile. Nothing is sent about you except the request itself. Epic and other stores don’t offer this without signing in, so only Steam is listed.": "Liste les jeux que votre compte Steam possède, lus depuis Steam avec votre propre clé d’API Web Steam gratuite ou depuis votre profil public. Rien n’est envoyé à votre sujet, hormis la requête elle-même. Epic et les autres boutiques ne le permettent pas sans connexion, donc seul Steam est listé.",
+  "Lists the games your Steam account owns, read from Steam with your own free Steam Web API key or from your public profile. Nothing is sent about you except the request itself. Epic and GOG games are listed from their store accounts below.": "Liste les jeux que votre compte Steam possède, lus depuis Steam avec votre propre clé d’API Web Steam gratuite ou depuis votre profil public. Rien n’est envoyé à votre sujet, hormis la requête elle-même. Les jeux Epic et GOG sont listés depuis leurs comptes ci-dessous.",
   "Steam Web API key": "Clé d’API Web Steam",
   "Optional: lets Steam list your games to this app.": "Facultatif : permet à Steam de lister vos jeux à cette application.",
   "A key is saved.": "Une clé est enregistrée.",

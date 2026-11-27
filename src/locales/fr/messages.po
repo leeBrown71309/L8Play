@@ -120,6 +120,16 @@ msgstr "{0} jeux ajoutés"
 msgid "{0} games in your library"
 msgstr "{0} jeux dans votre bibliothèque"
 
+#. placeholder {0}: result.lastSyncCount ?? 0
+#: src/features/settings/StoreAccountsBlock.tsx:155
+msgid "{0} games listed."
+msgstr "{0} jeux listés."
+
+#. placeholder {0}: result.lastSyncCount ?? 0
+#: src/features/settings/StoreSignInDialog.tsx:40
+msgid "{0} games listed. Those not installed show as “Not installed”."
+msgstr "{0} jeux listés. Ceux qui ne sont pas installés apparaissent comme « Non installé »."
+
 #. placeholder {0}: report.alreadyAdded
 #: src/features/library/AddGameDialogs.tsx:189
 msgid "{0} games were hidden because they are already in your library."
@@ -179,7 +189,7 @@ msgstr "{0} sur le PC · {1} dans Drive"
 #. placeholder {0}: formatPlaytime(game.playtimeSeconds)
 #. placeholder {0}: formatPlaytime(snapshot.playtimeSeconds)
 #: src/features/console/views/GamePanel.tsx:76
-#: src/features/game-details/GameHero.tsx:110
+#: src/features/game-details/GameHero.tsx:119
 #: src/features/saves/RestoreSnapshotDialog.tsx:130
 #: src/features/saves/SnapshotTimeline.tsx:197
 msgid "{0} played"
@@ -249,6 +259,16 @@ msgstr "{0} utilisés · les snapshots existantes restent où elles sont"
 msgid "{0} waiting"
 msgstr "{0} en attente"
 
+#. placeholder {0}: game.title
+#: src/features/library/RemoveGameDialog.tsx:49
+msgid "{0} was not removed"
+msgstr "{0} n’a pas été retiré"
+
+#. placeholder {0}: game.title
+#: src/features/library/RemoveGameDialog.tsx:38
+msgid "{0} was removed from your library"
+msgstr "{0} a été retiré de votre bibliothèque"
+
 #: src/features/library/use-library-flows.ts:30
 msgid "{added} new, {uninstalled} no longer installed — {total} games in total."
 msgstr "{added} nouveaux, {uninstalled} désinstallés — {total} jeux au total."
@@ -256,6 +276,10 @@ msgstr "{added} nouveaux, {uninstalled} désinstallés — {total} jeux au total
 #: src/features/onboarding/OnboardingParts.tsx:139
 msgid "{count} games"
 msgstr "{count} jeux"
+
+#: src/features/settings/StoreAccountsBlock.tsx:86
+msgid "{count} games listed {when}."
+msgstr "{count} jeux listés {when}."
 
 #: src/features/saves/SaveLocationsCard.tsx:39
 msgid "{count} save locations found"
@@ -302,6 +326,14 @@ msgstr "{summary}. {0} snapshots n’existent que dans Google Drive et ont été
 #: src/app/use-backend-events.ts:86
 msgid "{title} · {0} played"
 msgstr "{title} · {0} de jeu"
+
+#: src/features/settings/RemovedGamesBlock.tsx:24
+msgid "{title} could not be put back"
+msgstr "{title} n’a pas pu être remis"
+
+#: src/features/settings/RemovedGamesBlock.tsx:20
+msgid "{title} is back in your library"
+msgstr "{title} est de retour dans votre bibliothèque"
 
 #: src/app/use-backend-events.ts:73
 msgid "{title}: check the log file for details."
@@ -434,13 +466,21 @@ msgstr "Une snapshot est prise automatiquement chaque fois que vous arrêtez de 
 msgid "A soft background tone while console mode is open"
 msgstr "Une légère ambiance sonore tant que le mode console est ouvert"
 
-#: src/features/settings/SettingsPage.tsx:287
+#: src/features/settings/SettingsPage.tsx:289
 msgid "About"
 msgstr "À propos"
 
 #: src/features/console/views/CloudView.tsx:113
 msgid "Account"
 msgstr "Compte"
+
+#: src/features/settings/StoreSignInDialog.tsx:37
+msgid "Account connected"
+msgstr "Compte connecté"
+
+#: src/features/settings/DisconnectStoreDialog.tsx:32
+msgid "Account disconnected"
+msgstr "Compte déconnecté"
 
 #: src/features/save-manager/SaveManagerPage.tsx:180
 msgid "Actions"
@@ -467,7 +507,7 @@ msgstr "Ajouter 1 jeu"
 #: src/components/shell/NavRail.tsx:62
 #: src/features/library/AddGameDialogs.tsx:224
 #: src/features/onboarding/OnboardingDialog.tsx:230
-#: src/features/settings/SettingsPage.tsx:177
+#: src/features/settings/SettingsPage.tsx:178
 msgid "Add a game"
 msgstr "Ajouter un jeu"
 
@@ -475,11 +515,11 @@ msgstr "Ajouter un jeu"
 msgid "Add a save folder"
 msgstr "Ajouter un dossier de sauvegardes"
 
-#: src/features/settings/SettingsPage.tsx:174
+#: src/features/settings/SettingsPage.tsx:175
 msgid "Add a whole folder of games, or any game by choosing its .exe file."
 msgstr "Ajoutez un dossier entier de jeux, ou n’importe quel jeu en choisissant son fichier .exe."
 
-#: src/features/dashboard/DashboardPage.tsx:60
+#: src/features/dashboard/DashboardPage.tsx:62
 #: src/features/library/LibraryPage.tsx:61
 #: src/features/library/LibraryPage.tsx:121
 msgid "Add game"
@@ -490,7 +530,7 @@ msgid "Add its save folder yourself to protect it."
 msgstr "Ajoutez vous-même son dossier de sauvegarde pour le protéger."
 
 #: src/features/console/views/GamePanel.tsx:84
-#: src/features/game-details/GameHero.tsx:153
+#: src/features/game-details/GameHero.tsx:162
 msgid "Add to favourites"
 msgstr "Ajouter aux favoris"
 
@@ -582,18 +622,18 @@ msgstr "Clé d’API supprimée"
 msgid "API key saved"
 msgstr "Clé d’API enregistrée"
 
-#: src/features/settings/SettingsPage.tsx:285
+#: src/features/settings/SettingsPage.tsx:287
 msgid "Appearance"
 msgstr "Apparence"
 
-#: src/features/settings/SettingsPage.tsx:251
+#: src/features/settings/SettingsPage.tsx:253
 msgid "Application details could not be read."
 msgstr "Impossible de lire les informations de l’application."
 
 #: src/features/console/views/GamePanel.tsx:113
-#: src/features/game-details/GameDetailsPage.tsx:78
+#: src/features/game-details/GameDetailsPage.tsx:81
 #: src/features/game-details/GameOverview.tsx:152
-#: src/features/settings/SettingsPage.tsx:281
+#: src/features/settings/SettingsPage.tsx:283
 msgid "Artwork"
 msgstr "Illustrations"
 
@@ -655,11 +695,11 @@ msgstr "Snapshots automatiques"
 msgid "Automatic snapshots per game"
 msgstr "Snapshots automatiques par jeu"
 
-#: src/features/settings/SettingsPage.tsx:197
+#: src/features/settings/SettingsPage.tsx:199
 msgid "Available"
 msgstr "Disponible"
 
-#: src/features/settings/StoreAccountsBlock.tsx:32
+#: src/features/settings/StoreAccountsBlock.tsx:195
 msgid "Available with an API key"
 msgstr "Disponible avec une clé API"
 
@@ -673,7 +713,7 @@ msgstr "Retour"
 msgid "Back to automatic artwork"
 msgstr "Retour aux illustrations automatiques"
 
-#: src/features/game-details/GameDetailsPage.tsx:50
+#: src/features/game-details/GameDetailsPage.tsx:52
 msgid "Back to My Games"
 msgstr "Retour à Mes jeux"
 
@@ -702,7 +742,7 @@ msgstr "Sauvegardé sur ce PC et dans Google Drive"
 msgid "Backing up now"
 msgstr "Sauvegarde en cours"
 
-#: src/features/settings/SettingsPage.tsx:283
+#: src/features/settings/SettingsPage.tsx:285
 msgid "Backup"
 msgstr "Sauvegarde"
 
@@ -734,12 +774,16 @@ msgstr "Par {0}"
 #: src/features/cloud/CloudPage.tsx:258
 #: src/features/library/AddGameDialogs.tsx:137
 #: src/features/library/AddGameDialogs.tsx:228
+#: src/features/library/RemoveGameDialog.tsx:64
 #: src/features/saves-import/ImportSavesDialogs.tsx:83
 #: src/features/saves-import/ImportSavesDialogs.tsx:310
 #: src/features/saves/CreateSnapshotDialog.tsx:122
 #: src/features/saves/DeleteSnapshotDialog.tsx:83
 #: src/features/saves/RestoreImportedDialog.tsx:74
 #: src/features/saves/RestoreSnapshotDialog.tsx:79
+#: src/features/settings/DisconnectStoreDialog.tsx:53
+#: src/features/settings/StoreSignInDialog.tsx:117
+#: src/features/settings/StoreSignInDialog.tsx:217
 msgid "cancel"
 msgstr "annuler"
 
@@ -754,6 +798,8 @@ msgstr "annuler"
 #: src/features/saves/CreateSnapshotDialog.tsx:128
 #: src/features/saves/RestoreImportedDialog.tsx:80
 #: src/features/saves/RestoreSnapshotDialog.tsx:85
+#: src/features/settings/StoreSignInDialog.tsx:123
+#: src/features/settings/StoreSignInDialog.tsx:223
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -933,8 +979,8 @@ msgstr "Secret client"
 msgid "close"
 msgstr "fermer"
 
-#: src/components/shell/CaptionBar.tsx:56
-#: src/components/shell/CaptionBar.tsx:57
+#: src/components/shell/CaptionBar.tsx:66
+#: src/components/shell/CaptionBar.tsx:67
 #: src/components/ui/dialog.tsx:70
 #: src/features/console/components/modals/SnapshotDetailModal.tsx:26
 #: src/features/save-manager/SnapshotDetailPanel.tsx:50
@@ -959,13 +1005,14 @@ msgstr "Fermez {0} avant de restaurer."
 msgid "Close the game before using the Drive version."
 msgstr "Fermez le jeu avant d’utiliser la version Drive."
 
-#: src/features/game-details/GameHero.tsx:147
+#: src/features/game-details/GameHero.tsx:156
+#: src/features/library/RemoveGameDialog.tsx:79
 #: src/features/saves/CreateSnapshotDialog.tsx:167
 #: src/features/saves/GameSavesPanel.tsx:102
 msgid "Close the game first"
 msgstr "Fermez d’abord le jeu"
 
-#: src/features/settings/SettingsPage.tsx:97
+#: src/features/settings/SettingsPage.tsx:98
 msgid "Closing the window hides it instead of quitting, so automatic backups and Drive sync keep working. Quit from the tray icon."
 msgstr "Fermer la fenêtre la masque au lieu de quitter, pour que les sauvegardes automatiques et la synchro Drive continuent. Quittez depuis l’icône de la zone de notification."
 
@@ -976,7 +1023,7 @@ msgstr "Fermer la fenêtre laisse L8Play actif pour que les sauvegardes automati
 #: src/features/console/components/ConsoleTopBar.tsx:25
 #: src/features/console/views/CloudView.tsx:129
 #: src/features/console/views/CloudView.tsx:131
-#: src/features/settings/SettingsPage.tsx:284
+#: src/features/settings/SettingsPage.tsx:286
 msgid "Cloud"
 msgstr "Cloud"
 
@@ -985,11 +1032,19 @@ msgstr "Cloud"
 msgid "Cloud Storage"
 msgstr "Stockage cloud"
 
+#: src/features/settings/StoreSignInDialog.tsx:258
+msgid "Code or page text"
+msgstr "Code ou texte de la page"
+
+#: src/features/settings/StoreSignInDialog.tsx:144
+msgid "Code shown on Epic’s page:"
+msgstr "Code affiché sur la page d’Epic :"
+
 #: src/components/shell/NavRail.tsx:63
 msgid "Collapse the menu"
 msgstr "Réduire le menu"
 
-#: src/features/settings/StoreAccountsBlock.tsx:47
+#: src/features/settings/StoreAccountsBlock.tsx:238
 msgid "Coming soon"
 msgstr "Bientôt disponible"
 
@@ -1002,11 +1057,18 @@ msgstr "Copie de conflit"
 msgid "Conflict resolved"
 msgstr "Conflit résolu"
 
-#: src/features/settings/StoreAccountsBlock.tsx:50
+#: src/features/settings/StoreAccountsBlock.tsx:123
+#: src/features/settings/StoreAccountsBlock.tsx:241
+#: src/features/settings/StoreSignInDialog.tsx:232
 msgid "Connect"
 msgstr "Connecter"
 
-#: src/features/settings/StoreAccountsBlock.tsx:66
+#: src/features/settings/StoreSignInDialog.tsx:112
+#: src/features/settings/StoreSignInDialog.tsx:212
+msgid "Connect {storeName}"
+msgstr "Connecter {storeName}"
+
+#: src/features/settings/StoreAccountsBlock.tsx:187
 msgid "Connect a store to list every game you own, installed or not, and open its install page from L8Play. Sign-in always happens on the store’s own page: L8Play never sees or stores your password."
 msgstr "Connectez une boutique pour lister tous les jeux que vous possédez, installés ou non, et ouvrir leur page d’installation depuis L8Play. La connexion se fait toujours sur la page de la boutique : L8Play ne voit ni ne stocke jamais votre mot de passe."
 
@@ -1022,6 +1084,7 @@ msgid "Connect Google Drive to also keep snapshots there, or only there."
 msgstr "Connectez Google Drive pour y garder aussi vos snapshots, ou uniquement là."
 
 #: src/features/cloud/CloudPage.tsx:102
+#: src/features/settings/StoreAccountsBlock.tsx:74
 msgid "Connected"
 msgstr "Connecté"
 
@@ -1067,7 +1130,7 @@ msgstr "Commandes"
 msgid "Copies"
 msgstr "Copies"
 
-#: src/features/settings/SettingsPage.tsx:220
+#: src/features/settings/SettingsPage.tsx:222
 msgid "Copies new snapshots to Google Drive in the background while an account is connected."
 msgstr "Copie les nouvelles snapshots vers Google Drive en arrière-plan tant qu’un compte est connecté."
 
@@ -1097,7 +1160,7 @@ msgid "Create a free account on steamgriddb.com."
 msgstr "Créez un compte gratuit sur steamgriddb.com."
 
 #: src/features/console/views/GamePanel.tsx:95
-#: src/features/game-details/GameHero.tsx:149
+#: src/features/game-details/GameHero.tsx:158
 #: src/features/save-manager/SaveManagerPage.tsx:152
 #: src/features/saves/CreateSnapshotDialog.tsx:117
 #: src/features/saves/CreateSnapshotDialog.tsx:138
@@ -1137,7 +1200,7 @@ msgstr "Endommagée"
 msgid "Dashboard"
 msgstr "Tableau de bord"
 
-#: src/features/settings/SettingsPage.tsx:244
+#: src/features/settings/SettingsPage.tsx:246
 msgid "Database"
 msgstr "Base de données"
 
@@ -1201,10 +1264,18 @@ msgstr "Détecté le {0}. Rien n’a été écrasé."
 msgid "Detected automatically"
 msgstr "Détecté automatiquement"
 
+#: src/components/shell/CaptionBar.tsx:40
+msgid "Dev app"
+msgstr "App de dev"
+
 #: src/features/game-details/GameOverview.tsx:60
 #: src/features/game-details/PropertiesPanel.tsx:65
 msgid "Developer"
 msgstr "Développeur"
+
+#: src/components/shell/CaptionBar.tsx:38
+msgid "Development build: its own data, not the installed app's"
+msgstr "Version de développement : ses propres données, pas celles de l’app installée"
 
 #: src/features/console/components/modals/SnapshotDetailModal.tsx:43
 #: src/features/save-manager/SnapshotDetailPanel.tsx:66
@@ -1221,8 +1292,14 @@ msgstr "Annuler les modifications"
 
 #: src/features/cloud/CloudPage.tsx:124
 #: src/features/cloud/CloudPage.tsx:280
+#: src/features/settings/DisconnectStoreDialog.tsx:62
+#: src/features/settings/StoreAccountsBlock.tsx:118
 msgid "Disconnect"
 msgstr "Déconnecter"
+
+#: src/features/settings/DisconnectStoreDialog.tsx:49
+msgid "Disconnect {storeName}?"
+msgstr "Déconnecter {storeName} ?"
 
 #: src/features/onboarding/OnboardingDialog.tsx:275
 msgid "Disconnect any time; local snapshots stay"
@@ -1302,7 +1379,7 @@ msgstr "Chaque snapshot est copié puis vérifié. Vous pouvez continuer à util
 msgid "Ember (dark)"
 msgstr "Ember (sombre)"
 
-#: src/features/settings/SettingsPage.tsx:57
+#: src/features/settings/SettingsPage.tsx:58
 msgid "Ember is the dark theme; Rosé is its light counterpart."
 msgstr "Ember est le thème sombre ; Rosé est sa version claire."
 
@@ -1314,6 +1391,14 @@ msgstr "Dossiers vides ignorés : {0}"
 #: src/features/game-details/PropertiesPanel.tsx:75
 msgid "Enter a year between 1970 and 2100."
 msgstr "Saisissez une année entre 1970 et 2100."
+
+#: src/features/settings/StoreSignInDialog.tsx:141
+msgid "Epic Games opened in your browser. Sign in any way you like (email, Google, Steam, console…), then confirm. L8Play connects by itself as soon as you do."
+msgstr "Epic Games s’est ouvert dans votre navigateur. Connectez-vous comme vous le souhaitez (e-mail, Google, Steam, console…), puis confirmez. L8Play se connecte tout seul dès que c’est fait."
+
+#: src/features/settings/StoreSignInDialog.tsx:202
+msgid "Epic then shows a short page of text. Copy the value after “authorizationCode” (or the whole page) and paste it here. The code expires after a few minutes."
+msgstr "Epic affiche ensuite une courte page de texte. Copiez la valeur après « authorizationCode » (ou toute la page) et collez-la ici. Le code expire au bout de quelques minutes."
 
 #: src/features/updates/UpdatesSection.tsx:201
 msgid "Esc cancels"
@@ -1428,6 +1513,10 @@ msgstr "Trouver les sauvegardes"
 msgid "Finding games, their save folders and their artwork. You can keep going — this finishes in the background."
 msgstr "Recherche des jeux, de leurs dossiers de sauvegarde et de leurs visuels. Vous pouvez continuer : cela se termine en arrière-plan."
 
+#: src/features/settings/StoreSignInDialog.tsx:275
+msgid "Finish signing in in the window that opened."
+msgstr "Terminez la connexion dans la fenêtre qui s’est ouverte."
+
 #: src/features/saves/FindSavesDialog.tsx:40
 msgid "Folder named like the game"
 msgstr "Dossier nommé comme le jeu"
@@ -1440,7 +1529,7 @@ msgstr "Dossier nommé comme le dossier d’installation"
 msgid "For a game installed outside the stores. L8Play adds it to your library and joins these saves to it."
 msgstr "Pour un jeu installé en dehors des stores. L8Play l’ajoute à votre bibliothèque et y rattache ces sauvegardes."
 
-#: src/features/settings/SettingsPage.tsx:205
+#: src/features/settings/SettingsPage.tsx:207
 msgid "For games the database does not know, “Find saves” on a game’s page asks PCGamingWiki and searches your PC. Nothing is backed up until you confirm a folder."
 msgstr "Pour les jeux que la base ne connaît pas, « Trouver les sauvegardes » sur la page d’un jeu interroge PCGamingWiki et cherche sur votre PC. Rien n’est sauvegardé tant que vous n’avez pas confirmé un dossier."
 
@@ -1457,7 +1546,7 @@ msgstr "{games} jeux trouvés"
 #. placeholder {2}: count("xbox")
 #. placeholder {3}: count("gog")
 #. placeholder {4}: count("standalone")
-#: src/features/settings/SettingsPage.tsx:142
+#: src/features/settings/SettingsPage.tsx:143
 msgid "Found automatically from their launchers. {0} Steam · {1} Epic · {2} Xbox · {3} GOG · {4} added by hand."
 msgstr "Trouvés automatiquement depuis leurs lanceurs. {0} Steam · {1} Epic · {2} Xbox · {3} GOG · {4} ajoutés à la main."
 
@@ -1465,9 +1554,9 @@ msgstr "Trouvés automatiquement depuis leurs lanceurs. {0} Steam · {1} Epic ·
 msgid "Free"
 msgstr "Libre"
 
-#: src/features/settings/StoreAccountsBlock.tsx:92
-msgid "Free: no paid service is involved. Not available yet."
-msgstr "Gratuit : aucun service payant n’est utilisé. Pas encore disponible."
+#: src/features/settings/StoreAccountsBlock.tsx:247
+msgid "Free: no paid service is involved. Epic and GOG are read the way their own launchers do it: this is not an official API and may stop working if the stores change it. Your games are read again at each library scan."
+msgstr "Gratuit : aucun service payant n’est utilisé. Epic et GOG sont lus de la même façon que leurs propres launchers : ce n’est pas une API officielle et cela peut cesser de fonctionner si les stores la modifient. Vos jeux sont relus à chaque scan des bibliothèques."
 
 #: src/features/saves/CreateSnapshotDialog.tsx:223
 msgid "Frees this PC once the upload is confirmed."
@@ -1489,11 +1578,11 @@ msgstr "Les détails de jeux sont privés"
 msgid "Game is closed"
 msgstr "Le jeu est fermé"
 
-#: src/features/settings/SettingsPage.tsx:141
+#: src/features/settings/SettingsPage.tsx:142
 msgid "Game launchers"
 msgstr "Lanceurs de jeux"
 
-#: src/features/settings/SettingsPage.tsx:280
+#: src/features/settings/SettingsPage.tsx:282
 msgid "Game Libraries"
 msgstr "Bibliothèques de jeux"
 
@@ -1535,11 +1624,11 @@ msgstr "Jeux par page"
 msgid "Games without a known save folder can be completed later from their page."
 msgstr "Les jeux sans dossier de sauvegarde connu pourront être complétés plus tard depuis leur page."
 
-#: src/features/dashboard/DashboardPage.tsx:170
+#: src/features/dashboard/DashboardPage.tsx:172
 msgid "Games you play will show up here, most recent first."
 msgstr "Les jeux auxquels vous jouez apparaîtront ici, du plus récent au plus ancien."
 
-#: src/features/settings/SettingsPage.tsx:279
+#: src/features/settings/SettingsPage.tsx:281
 msgid "General"
 msgstr "Général"
 
@@ -1558,6 +1647,18 @@ msgstr "GitHub est injoignable"
 #: src/features/save-manager/SaveManagerPage.tsx:237
 msgid "Go to My Games"
 msgstr "Aller à Mes jeux"
+
+#: src/features/settings/StoreAccountsBlock.tsx:160
+msgid "GOG Galaxy could not be read"
+msgstr "GOG Galaxy n’a pas pu être lu"
+
+#: src/features/settings/StoreAccountsBlock.tsx:154
+msgid "GOG library linked through GOG Galaxy"
+msgstr "Bibliothèque GOG liée via GOG Galaxy"
+
+#: src/features/settings/StoreSignInDialog.tsx:203
+msgid "GOG then shows an almost empty page. Copy its whole address from the browser’s address bar and paste it here."
+msgstr "GOG affiche ensuite une page presque vide. Copiez son adresse complète depuis la barre d’adresse du navigateur et collez-la ici."
 
 #: src/components/shell/Greeting.tsx:16
 msgid "Good afternoon"
@@ -1588,7 +1689,7 @@ msgstr "Impossible de joindre Google. Vérifiez votre connexion et réessayez."
 msgid "Google Drive"
 msgstr "Google Drive"
 
-#: src/features/settings/SettingsPage.tsx:225
+#: src/features/settings/SettingsPage.tsx:227
 msgid "Google Drive account"
 msgstr "Compte Google Drive"
 
@@ -1743,7 +1844,7 @@ msgstr "Info"
 #: src/components/game/GameRow.tsx:80
 #: src/features/console/components/GameInfo.tsx:74
 #: src/features/console/views/GamePanel.tsx:75
-#: src/features/game-details/GameHero.tsx:138
+#: src/features/game-details/GameHero.tsx:147
 msgid "Install"
 msgstr "Installer"
 
@@ -1795,11 +1896,11 @@ msgid "Installed"
 msgstr "Installés"
 
 #. placeholder {0}: formatBytes(game.sizeBytes, i18n.locale)
-#: src/features/game-details/GameHero.tsx:95
+#: src/features/game-details/GameHero.tsx:104
 msgid "Installed · {0}"
 msgstr "Installé · {0}"
 
-#: src/features/settings/SettingsPage.tsx:72
+#: src/features/settings/SettingsPage.tsx:73
 msgid "Interface language."
 msgstr "Langue de l’interface."
 
@@ -1814,6 +1915,10 @@ msgstr "Une nouvelle tentative aura lieu"
 #: src/features/artwork/ArtworkDialog.tsx:241
 msgid "It’s free: add your own SteamGridDB API key once and thousands of community covers, heroes and logos become available."
 msgstr "C’est gratuit : ajoutez une fois votre propre clé d’API SteamGridDB et des milliers de jaquettes, bannières et logos de la communauté deviennent disponibles."
+
+#: src/features/library/RemoveGameDialog.tsx:41
+msgid "Its saves and snapshots are kept. Settings › Game libraries can put it back."
+msgstr "Ses sauvegardes et snapshots sont conservés. Paramètres › Bibliothèques de jeux permet de le remettre."
 
 #: src/features/game-details/LinkSavesBanner.tsx:41
 msgid "Join the saves"
@@ -1850,6 +1955,7 @@ msgstr "Continuer en arrière-plan"
 msgid "Keep in Google Drive"
 msgstr "Conserver dans Google Drive"
 
+#: src/features/library/RemoveGameDialog.tsx:70
 #: src/features/saves/CreateSnapshotDialog.tsx:195
 #: src/features/saves/DeleteSnapshotDialog.tsx:89
 msgid "Keep it"
@@ -1862,7 +1968,7 @@ msgid "Keep on this PC"
 msgstr "Conserver sur ce PC"
 
 #: src/features/onboarding/OnboardingDialog.tsx:257
-#: src/features/settings/SettingsPage.tsx:96
+#: src/features/settings/SettingsPage.tsx:97
 msgid "Keep running in the notification area"
 msgstr "Rester actif dans la zone de notification"
 
@@ -1888,6 +1994,10 @@ msgstr "L8Play {0} est prêt à être téléchargé. Ouvrez les Paramètres pour
 msgid "L8Play finds your games, launches them from one place and keeps a copy of every save — on this PC and, if you like, in your own Google Drive."
 msgstr "L8Play trouve vos jeux, les lance depuis un seul endroit et garde une copie de chaque sauvegarde — sur ce PC et, si vous le souhaitez, dans votre propre Google Drive."
 
+#: src/features/settings/DisconnectStoreDialog.tsx:70
+msgid "L8Play forgets this sign-in. The games already listed stay in your library, but new purchases are no longer added until you sign in again on {storeName}’s page."
+msgstr "L8Play oublie cette connexion. Les jeux déjà listés restent dans votre bibliothèque, mais les nouveaux achats ne sont plus ajoutés tant que vous ne vous reconnectez pas sur la page de {storeName}."
+
 #: src/features/saves/RestoreSnapshotDialog.tsx:154
 msgid "L8Play keeps “Safety copy before restore” on this PC, so you can undo this by restoring it from Saves."
 msgstr "L8Play garde « Copie de sécurité avant restauration » sur ce PC : vous pouvez annuler en la restaurant depuis Sauvegardes."
@@ -1895,6 +2005,14 @@ msgstr "L8Play garde « Copie de sécurité avant restauration » sur ce PC : vo
 #: src/features/cloud/CloudPage.tsx:67
 msgid "L8Play only accesses the files it creates, in a folder named “L8Play” in your Drive. It cannot see anything else."
 msgstr "L8Play n’accède qu’aux fichiers qu’il crée, dans un dossier « L8Play » de votre Drive. Il ne peut rien voir d’autre."
+
+#: src/features/settings/StoreSignInDialog.tsx:155
+msgid "L8Play opens Epic Games in your browser. Sign in any way you like (email, Google, Steam, console…) and confirm: nothing to copy."
+msgstr "L8Play ouvre Epic Games dans votre navigateur. Connectez-vous comme vous le souhaitez (e-mail, Google, Steam, console…) et confirmez : rien à copier."
+
+#: src/features/settings/DisconnectStoreDialog.tsx:69
+msgid "L8Play stops reading your GOG library from GOG Galaxy. The games already listed stay in your library, but new purchases are no longer added."
+msgstr "L8Play arrête de lire votre bibliothèque GOG depuis GOG Galaxy. Les jeux déjà listés restent dans votre bibliothèque, mais les nouveaux achats ne sont plus ajoutés."
 
 #: src/features/updates/UpdatesSection.tsx:106
 msgid "L8Play updates"
@@ -1914,8 +2032,8 @@ msgid "L8Play will restart to finish."
 msgstr "L8Play va redémarrer pour terminer."
 
 #: src/features/console/views/use-settings-rows.ts:90
-#: src/features/settings/SettingsPage.tsx:71
-#: src/features/settings/SettingsPage.tsx:75
+#: src/features/settings/SettingsPage.tsx:72
+#: src/features/settings/SettingsPage.tsx:76
 msgid "Language"
 msgstr "Langue"
 
@@ -1939,7 +2057,7 @@ msgstr "Dernière partie"
 #. placeholder {0}: formatDateTime(game.lastPlayedAt, i18n.locale)
 #. placeholder {0}: formatRelative(game.lastPlayedAt, i18n.locale)
 #: src/features/console/components/GameInfo.tsx:59
-#: src/features/game-details/GameHero.tsx:107
+#: src/features/game-details/GameHero.tsx:116
 msgid "Last played {0}"
 msgstr "Dernière partie : {0}"
 
@@ -1997,28 +2115,32 @@ msgstr "Vue liste (Ctrl+L)"
 msgid "Listed on PCGamingWiki"
 msgstr "Listé sur PCGamingWiki"
 
-#: src/features/settings/StoreAccountsBlock.tsx:77
+#: src/features/settings/StoreAccountsBlock.tsx:207
 msgid "Lists the games in your Epic library and opens the Epic Games Launcher to install them."
 msgstr "Liste les jeux de votre bibliothèque Epic et ouvre l’Epic Games Launcher pour les installer."
 
-#: src/features/settings/SettingsPage.tsx:151
-msgid "Lists the games your Steam account owns, read from Steam with your own free Steam Web API key or from your public profile. Nothing is sent about you except the request itself. Epic and other stores don’t offer this without signing in, so only Steam is listed."
-msgstr "Liste les jeux que votre compte Steam possède, lus depuis Steam avec votre propre clé d’API Web Steam gratuite ou depuis votre profil public. Rien n’est envoyé à votre sujet, hormis la requête elle-même. Epic et les autres boutiques ne le permettent pas sans connexion, donc seul Steam est listé."
+#: src/features/settings/SettingsPage.tsx:152
+msgid "Lists the games your Steam account owns, read from Steam with your own free Steam Web API key or from your public profile. Nothing is sent about you except the request itself. Epic and GOG games are listed from their store accounts below."
+msgstr "Liste les jeux que votre compte Steam possède, lus depuis Steam avec votre propre clé d’API Web Steam gratuite ou depuis votre profil public. Rien n’est envoyé à votre sujet, hormis la requête elle-même. Les jeux Epic et GOG sont listés depuis leurs comptes ci-dessous."
 
-#: src/features/settings/StoreAccountsBlock.tsx:89
+#: src/features/settings/StoreAccountsBlock.tsx:219
 msgid "Lists your GOG library and opens GOG Galaxy to install games."
 msgstr "Liste votre bibliothèque GOG et ouvre GOG Galaxy pour installer les jeux."
 
-#: src/features/settings/StoreAccountsBlock.tsx:71
+#: src/features/settings/StoreAccountsBlock.tsx:218
+msgid "Lists your GOG library, from GOG Galaxy on this PC or by signing in, and opens GOG Galaxy to install games."
+msgstr "Liste votre bibliothèque GOG, depuis GOG Galaxy sur ce PC ou en vous connectant, et ouvre GOG Galaxy pour installer les jeux."
+
+#: src/features/settings/StoreAccountsBlock.tsx:192
 msgid "Lists your whole Steam library. Works today with your Steam Web API key or public profile (see above)."
 msgstr "Liste toute votre bibliothèque Steam. Fonctionne dès aujourd’hui avec votre clé API Web Steam ou votre profil public (voir ci-dessus)."
 
-#: src/features/settings/StoreAccountsBlock.tsx:83
+#: src/features/settings/StoreAccountsBlock.tsx:229
 msgid "Lists your Xbox and Microsoft Store games and opens the Xbox app to install them."
 msgstr "Liste vos jeux Xbox et Microsoft Store et ouvre l’application Xbox pour les installer."
 
 #: src/features/console/views/LibraryView.tsx:96
-#: src/features/settings/SettingsPage.tsx:250
+#: src/features/settings/SettingsPage.tsx:252
 msgid "Loading…"
 msgstr "Chargement…"
 
@@ -2050,7 +2172,7 @@ msgstr "Cherche dans les dossiers de sauvegarde habituels (AppData, Documents, S
 msgid "Looks up cover, hero and logo for Epic and standalone games. This also runs when the app starts."
 msgstr "Cherche jaquette, bannière et logo pour les jeux Epic et indépendants. Cette recherche s’exécute aussi au démarrage de l’appli."
 
-#: src/features/settings/SettingsPage.tsx:193
+#: src/features/settings/SettingsPage.tsx:195
 msgid "Ludusavi save database"
 msgstr "Base de sauvegardes Ludusavi"
 
@@ -2090,8 +2212,8 @@ msgstr "Identique au dernier snapshot"
 msgid "Matching artwork from SteamGridDB…"
 msgstr "Recherche des visuels sur SteamGridDB…"
 
-#: src/components/shell/CaptionBar.tsx:46
-#: src/components/shell/CaptionBar.tsx:47
+#: src/components/shell/CaptionBar.tsx:56
+#: src/components/shell/CaptionBar.tsx:57
 msgid "Maximize"
 msgstr "Agrandir"
 
@@ -2100,8 +2222,8 @@ msgstr "Agrandir"
 msgid "Menu"
 msgstr "Menu"
 
-#: src/components/shell/CaptionBar.tsx:36
-#: src/components/shell/CaptionBar.tsx:37
+#: src/components/shell/CaptionBar.tsx:46
+#: src/components/shell/CaptionBar.tsx:47
 msgid "Minimize"
 msgstr "Réduire"
 
@@ -2116,7 +2238,7 @@ msgstr "Manquante"
 msgid "modified {0}"
 msgstr "modifiée {0}"
 
-#: src/features/dashboard/DashboardPage.tsx:159
+#: src/features/dashboard/DashboardPage.tsx:161
 msgid "More games"
 msgstr "Plus de jeux"
 
@@ -2133,7 +2255,7 @@ msgid "Move these imported snapshots to the installed game, so they restore into
 msgstr "Déplacez ces snapshots importés vers le jeu installé, pour qu’ils se restaurent dans son propre dossier de sauvegarde."
 
 #: src/components/shell/NavRail.tsx:77
-#: src/features/game-details/GameHero.tsx:75
+#: src/features/game-details/GameHero.tsx:84
 #: src/features/library/LibraryPage.tsx:48
 #: src/features/library/LibraryPage.tsx:164
 msgid "My Games"
@@ -2143,7 +2265,7 @@ msgstr "Mes jeux"
 msgid "Name"
 msgstr "Nom"
 
-#: src/features/settings/SettingsPage.tsx:307
+#: src/features/settings/SettingsPage.tsx:309
 msgid "Needs your attention"
 msgstr "Demande votre attention"
 
@@ -2210,7 +2332,7 @@ msgstr "Aucun jeu ici"
 msgid "No game matches these filters"
 msgstr "Aucun jeu ne correspond à ces filtres"
 
-#: src/features/dashboard/DashboardPage.tsx:53
+#: src/features/dashboard/DashboardPage.tsx:55
 msgid "No game was found automatically. Scan again after installing games, or add a folder or an .exe file."
 msgstr "Aucun jeu n’a été trouvé automatiquement. Relancez le scan après avoir installé des jeux, ou ajoutez un dossier ou un fichier .exe."
 
@@ -2281,7 +2403,8 @@ msgid "Not checked yet"
 msgstr "Pas encore vérifié"
 
 #: src/features/console/views/CloudView.tsx:113
-#: src/features/settings/StoreAccountsBlock.tsx:34
+#: src/features/settings/StoreAccountsBlock.tsx:61
+#: src/features/settings/StoreAccountsBlock.tsx:232
 msgid "Not connected"
 msgstr "Non connecté"
 
@@ -2290,7 +2413,7 @@ msgid "Not connected."
 msgstr "Non connecté."
 
 #: src/features/onboarding/OnboardingParts.tsx:139
-#: src/features/settings/SettingsPage.tsx:199
+#: src/features/settings/SettingsPage.tsx:201
 msgid "Not found"
 msgstr "Introuvable"
 
@@ -2301,7 +2424,7 @@ msgstr "Absent de Google Drive"
 #: src/components/game/GameCard.tsx:37
 #: src/components/game/GameCard.tsx:84
 #: src/features/console/components/FilterChips.tsx:23
-#: src/features/game-details/GameHero.tsx:100
+#: src/features/game-details/GameHero.tsx:109
 #: src/features/library/LibraryToolbar.tsx:56
 msgid "Not installed"
 msgstr "Non installé"
@@ -2361,7 +2484,7 @@ msgstr "Rien ne correspond à ce filtre. Revenez en arrière pour le changer."
 msgid "Nothing new found"
 msgstr "Rien de nouveau trouvé"
 
-#: src/features/dashboard/DashboardPage.tsx:169
+#: src/features/dashboard/DashboardPage.tsx:171
 msgid "Nothing played recently"
 msgstr "Rien joué récemment"
 
@@ -2410,7 +2533,7 @@ msgstr "Les anciennes snapshots automatiques sont aussi supprimées de Google Dr
 msgid "Oldest auto snapshots are removed first."
 msgstr "Les plus anciennes snapshots automatiques sont supprimées en premier."
 
-#: src/features/settings/SettingsPage.tsx:206
+#: src/features/settings/SettingsPage.tsx:208
 msgid "On demand"
 msgstr "À la demande"
 
@@ -2470,15 +2593,19 @@ msgid "Open"
 msgstr "Ouvrir"
 
 #: src/features/saves/CreateSnapshotDialog.tsx:245
-#: src/features/settings/SettingsPage.tsx:229
+#: src/features/settings/SettingsPage.tsx:231
 msgid "Open Cloud Storage"
 msgstr "Ouvrir Stockage cloud"
+
+#: src/features/settings/StoreSignInDialog.tsx:133
+msgid "Open Epic Games"
+msgstr "Ouvrir Epic Games"
 
 #: src/features/save-manager/SaveManagerPage.tsx:145
 msgid "Open game page"
 msgstr "Ouvrir la page du jeu"
 
-#: src/features/game-details/GameHero.tsx:162
+#: src/features/game-details/GameHero.tsx:171
 msgid "Open install folder"
 msgstr "Ouvrir le dossier d’installation"
 
@@ -2507,11 +2634,23 @@ msgstr "Ouvrir le dossier des snapshots"
 msgid "Open the key page"
 msgstr "Ouvrir la page de la clé"
 
+#: src/features/settings/StoreSignInDialog.tsx:149
+msgid "Open the page again"
+msgstr "Rouvrir la page"
+
 #. placeholder {0}: game.title
 #: src/components/game/GameCard.tsx:57
 #: src/components/game/GameTile.tsx:47
 msgid "Open the saves of {0}"
 msgstr "Ouvrir les sauvegardes de {0}"
+
+#: src/features/settings/StoreSignInDialog.tsx:252
+msgid "Open the sign-in page"
+msgstr "Ouvrir la page de connexion"
+
+#: src/features/settings/StoreSignInDialog.tsx:239
+msgid "Open the sign-in page in your browser and sign in any way you like: email, Google, Steam, Apple, console…"
+msgstr "Ouvrez la page de connexion dans votre navigateur et connectez-vous comme vous le souhaitez : e-mail, Google, Steam, Apple, console…"
 
 #: src/features/console/views/use-settings-rows.ts:82
 msgid "Open this interface as soon as L8Play starts"
@@ -2529,7 +2668,7 @@ msgstr "Ouverture de l’installation de {0}"
 msgid "Opens {0} on a search for “{1}”. You must own the game there."
 msgstr "Ouvre {0} sur une recherche de « {1} ». Vous devez posséder le jeu là-bas."
 
-#: src/features/settings/SettingsPage.tsx:109
+#: src/features/settings/SettingsPage.tsx:110
 msgid "Opens console mode full screen as soon as L8Play starts. With \"Start with Windows\", the window stays visible instead of hiding in the notification area."
 msgstr "Ouvre le mode console en plein écran dès le démarrage de L8Play. Avec « Démarrer avec Windows », la fenêtre reste visible au lieu de se cacher dans la zone de notification."
 
@@ -2553,7 +2692,7 @@ msgstr "Facultatif : permet à Steam de lister vos jeux à cette application."
 msgid "Other files"
 msgstr "Autres fichiers"
 
-#: src/features/settings/SettingsPage.tsx:173
+#: src/features/settings/SettingsPage.tsx:174
 msgid "Other games"
 msgstr "Autres jeux"
 
@@ -2561,13 +2700,17 @@ msgstr "Autres jeux"
 msgid "Other names found:"
 msgstr "Autres noms trouvés :"
 
-#: src/features/game-details/GameDetailsPage.tsx:76
+#: src/features/game-details/GameDetailsPage.tsx:79
 msgid "Overview"
 msgstr "Aperçu"
 
 #: src/features/library/LibraryPager.tsx:46
 msgid "Page {item}"
 msgstr "Page {item}"
+
+#: src/features/settings/StoreSignInDialog.tsx:258
+msgid "Page address"
+msgstr "Adresse de la page"
 
 #: src/features/library/LibraryPager.tsx:23
 msgid "Pages"
@@ -2603,7 +2746,7 @@ msgstr "PC"
 msgid "PC and Drive"
 msgstr "PC et Drive"
 
-#: src/features/settings/SettingsPage.tsx:204
+#: src/features/settings/SettingsPage.tsx:206
 msgid "PCGamingWiki and local search"
 msgstr "PCGamingWiki et recherche locale"
 
@@ -2637,7 +2780,7 @@ msgstr "Plateforme"
 #: src/features/console/components/HintBar.tsx:30
 #: src/features/console/views/GamePanel.tsx:75
 #: src/features/dashboard/HeroCard.tsx:117
-#: src/features/game-details/GameHero.tsx:134
+#: src/features/game-details/GameHero.tsx:143
 msgid "Play"
 msgstr "Jouer"
 
@@ -2666,7 +2809,7 @@ msgstr "{0} de jeu"
 #: src/components/game/GameRow.tsx:59
 #: src/components/game/GameTile.tsx:29
 #: src/features/dashboard/HeroCard.tsx:52
-#: src/features/game-details/GameHero.tsx:117
+#: src/features/game-details/GameHero.tsx:126
 msgid "Playing now"
 msgstr "En cours de jeu"
 
@@ -2694,6 +2837,10 @@ msgstr "Aperçu"
 msgid "Previous page"
 msgstr "Page précédente"
 
+#: src/features/settings/StoreSignInDialog.tsx:161
+msgid "Problem? Paste a code instead"
+msgstr "Un problème ? Coller un code à la place"
+
 #: src/features/library/AddGameDialogs.tsx:65
 msgid "Program to launch"
 msgstr "Programme à lancer"
@@ -2703,7 +2850,7 @@ msgstr "Programme à lancer"
 msgid "Programs"
 msgstr "Programmes"
 
-#: src/features/game-details/GameDetailsPage.tsx:79
+#: src/features/game-details/GameDetailsPage.tsx:82
 #: src/features/game-details/PropertiesPanel.tsx:49
 msgid "Properties"
 msgstr "Propriétés"
@@ -2731,6 +2878,10 @@ msgstr "protégé."
 #: src/features/updates/UpdatesSection.tsx:120
 msgid "Published"
 msgstr "Publiée le"
+
+#: src/features/settings/RemovedGamesBlock.tsx:47
+msgid "Put back"
+msgstr "Remettre"
 
 #: src/components/ds/storage-tags.tsx:41
 #: src/features/dashboard/dashboard-sections.tsx:28
@@ -2761,6 +2912,10 @@ msgstr "Lecture de la sauvegarde actuelle…"
 msgid "Reading your saves…"
 msgstr "Lecture de vos sauvegardes…"
 
+#: src/features/settings/StoreAccountsBlock.tsx:148
+msgid "Reads the games of the account signed in to GOG Galaxy on this PC. No sign-in needed."
+msgstr "Lit les jeux du compte connecté à GOG Galaxy sur ce PC. Aucune connexion nécessaire."
+
 #: src/features/updates/UpdatesSection.tsx:58
 msgid "Ready to install"
 msgstr "Prêt à installer"
@@ -2781,7 +2936,7 @@ msgstr "Sauvegardes récentes"
 msgid "Recent snapshots"
 msgstr "Snapshots récents"
 
-#: src/features/dashboard/DashboardPage.tsx:135
+#: src/features/dashboard/DashboardPage.tsx:137
 #: src/features/dashboard/HeroCard.tsx:73
 #: src/features/library/LibraryToolbar.tsx:63
 msgid "Recently played"
@@ -2799,20 +2954,37 @@ msgstr "Année de sortie"
 msgid "Released"
 msgstr "Sortie"
 
+#: src/features/library/RemoveGameDialog.tsx:81
+msgid "Remove"
+msgstr "Retirer"
+
 #. placeholder {0}: game.title
 #: src/components/game/GameCard.tsx:68
 msgid "Remove {0} from favourites"
 msgstr "Retirer {0} des favoris"
 
+#. placeholder {0}: game.title
+#: src/features/library/RemoveGameDialog.tsx:61
+msgid "Remove {0} from your library?"
+msgstr "Retirer {0} de votre bibliothèque ?"
+
 #: src/features/console/views/GamePanel.tsx:84
-#: src/features/game-details/GameHero.tsx:153
+#: src/features/game-details/GameHero.tsx:162
 msgid "Remove from favourites"
 msgstr "Retirer des favoris"
+
+#: src/features/game-details/GameHero.tsx:177
+msgid "Remove from library"
+msgstr "Retirer de la bibliothèque"
 
 #: src/features/settings/ArtworkSection.tsx:79
 #: src/features/settings/SteamKeyBlock.tsx:115
 msgid "Remove the key"
 msgstr "Supprimer la clé"
+
+#: src/features/settings/RemovedGamesBlock.tsx:30
+msgid "Removed games"
+msgstr "Jeux retirés"
 
 #: src/features/saves/DeleteSnapshotDialog.tsx:113
 msgid "Removes both copies. Nothing is kept anywhere."
@@ -2956,7 +3128,7 @@ msgstr "Sauvegarde copiée"
 msgid "Save backed up before launch"
 msgstr "Sauvegarde copiée avant le lancement"
 
-#: src/features/settings/SettingsPage.tsx:282
+#: src/features/settings/SettingsPage.tsx:284
 msgid "Save Detection"
 msgstr "Détection des sauvegardes"
 
@@ -3017,7 +3189,7 @@ msgstr "Enregistrer mon client"
 msgid "Save protection"
 msgstr "Protection des sauvegardes"
 
-#: src/features/settings/SettingsPage.tsx:265
+#: src/features/settings/SettingsPage.tsx:267
 msgid "Save-location knowledge comes from the Ludusavi manifest and PCGamingWiki (CC BY-NC-SA 3.0)."
 msgstr "Les emplacements de sauvegarde proviennent du manifeste Ludusavi et de PCGamingWiki (CC BY-NC-SA 3.0)."
 
@@ -3031,7 +3203,7 @@ msgstr "Enregistrée"
 #: src/features/console/components/GameInfo.tsx:74
 #: src/features/console/views/SavesView.tsx:75
 #: src/features/console/views/SavesView.tsx:76
-#: src/features/game-details/GameDetailsPage.tsx:77
+#: src/features/game-details/GameDetailsPage.tsx:80
 msgid "Saves"
 msgstr "Sauvegardes"
 
@@ -3066,7 +3238,7 @@ msgstr "Sauvegardes seules · {0} snapshots"
 msgid "Saves only · 1 snapshot"
 msgstr "Sauvegardes seules · 1 snapshot"
 
-#: src/features/game-details/GameHero.tsx:90
+#: src/features/game-details/GameHero.tsx:99
 msgid "Saves only · not installed"
 msgstr "Sauvegardes seules · non installé"
 
@@ -3084,11 +3256,11 @@ msgstr "Analyse terminée"
 
 #: src/features/library/LibraryPage.tsx:58
 #: src/features/library/LibraryPage.tsx:118
-#: src/features/settings/SettingsPage.tsx:145
+#: src/features/settings/SettingsPage.tsx:146
 msgid "Scan libraries"
 msgstr "Analyser les bibliothèques"
 
-#: src/features/dashboard/DashboardPage.tsx:57
+#: src/features/dashboard/DashboardPage.tsx:59
 #: src/features/onboarding/OnboardingDialog.tsx:160
 msgid "Scan my libraries"
 msgstr "Analyser mes bibliothèques"
@@ -3109,7 +3281,7 @@ msgstr "Analyse…"
 msgid "Scheduled"
 msgstr "Planifiée"
 
-#: src/features/settings/SettingsPage.tsx:245
+#: src/features/settings/SettingsPage.tsx:247
 msgid "Schema version"
 msgstr "Version du schéma"
 
@@ -3133,7 +3305,7 @@ msgstr "Rechercher vos jeux…"
 msgid "Sections"
 msgstr "Sections"
 
-#: src/features/dashboard/DashboardPage.tsx:138
+#: src/features/dashboard/DashboardPage.tsx:140
 msgid "See all"
 msgstr "Tout voir"
 
@@ -3161,7 +3333,7 @@ msgstr "Session terminée"
 msgid "Sessions recorded"
 msgstr "Sessions enregistrées"
 
-#: src/features/settings/StoreAccountsBlock.tsx:42
+#: src/features/settings/StoreAccountsBlock.tsx:200
 msgid "Set up"
 msgstr "Configurer"
 
@@ -3178,11 +3350,11 @@ msgstr "Configurer SteamGridDB"
 #: src/features/console/components/modals/QuickMenu.tsx:17
 #: src/features/console/views/SettingsView.tsx:88
 #: src/features/console/views/SettingsView.tsx:89
-#: src/features/settings/SettingsPage.tsx:292
+#: src/features/settings/SettingsPage.tsx:294
 msgid "Settings"
 msgstr "Paramètres"
 
-#: src/features/settings/SettingsPage.tsx:294
+#: src/features/settings/SettingsPage.tsx:296
 msgid "Settings sections"
 msgstr "Sections des paramètres"
 
@@ -3207,7 +3379,7 @@ msgstr "Afficher 1 conflit masqué"
 msgid "Show game {0} of {pages}"
 msgstr "Afficher le jeu {0} sur {pages}"
 
-#: src/features/settings/SettingsPage.tsx:150
+#: src/features/settings/SettingsPage.tsx:151
 msgid "Show games I own but haven’t installed"
 msgstr "Afficher les jeux que je possède mais n’ai pas installés"
 
@@ -3219,7 +3391,7 @@ msgstr "Afficher dans l’Explorateur"
 msgid "Show in folder"
 msgstr "Afficher dans le dossier"
 
-#: src/features/settings/SettingsPage.tsx:262
+#: src/features/settings/SettingsPage.tsx:264
 msgid "Show the welcome tour again"
 msgstr "Revoir la visite de bienvenue"
 
@@ -3228,8 +3400,14 @@ msgid "Showing {from}–{to} of {total}"
 msgstr "Affichage de {from} à {to} sur {total}"
 
 #: src/features/cloud/CloudPage.tsx:120
+#: src/features/settings/StoreAccountsBlock.tsx:68
+#: src/features/settings/StoreAccountsBlock.tsx:123
 msgid "Sign in again"
 msgstr "Se reconnecter"
+
+#: src/features/settings/StoreSignInDialog.tsx:276
+msgid "Sign in in a L8Play window instead"
+msgstr "Se connecter plutôt dans une fenêtre L8Play"
 
 #: src/components/shell/use-cloud-summary.ts:46
 msgid "Sign in to Google Drive again"
@@ -3248,9 +3426,22 @@ msgstr "La connexion utilise actuellement votre propre client Google."
 msgid "Sign-in needed"
 msgstr "Connexion requise"
 
-#: src/features/settings/SettingsPage.tsx:226
+#: src/features/settings/SettingsPage.tsx:228
 msgid "Sign-in, storage, the sync queue and conflicts are on the Cloud Storage page."
 msgstr "La connexion, le stockage, la file de synchro et les conflits sont sur la page Stockage cloud."
+
+#. placeholder {0}: info.accountName
+#: src/features/settings/StoreAccountsBlock.tsx:81
+msgid "Signed in as {0}."
+msgstr "Connecté en tant que {0}."
+
+#: src/features/settings/DisconnectStoreDialog.tsx:50
+msgid "Signed in as {account}"
+msgstr "Connecté en tant que {account}"
+
+#: src/features/settings/StoreSignInDialog.tsx:272
+msgid "Signing in with an email and a password only?"
+msgstr "Vous vous connectez uniquement avec un e-mail et un mot de passe ?"
 
 #: src/components/game/GameRow.tsx:92
 #: src/features/cloud/ConflictDialog.tsx:64
@@ -3394,12 +3585,12 @@ msgid "Standalone"
 msgstr "Autonome"
 
 #: src/features/console/views/use-settings-rows.ts:81
-#: src/features/settings/SettingsPage.tsx:108
+#: src/features/settings/SettingsPage.tsx:109
 msgid "Start in console mode"
 msgstr "Démarrer en mode console"
 
 #: src/features/onboarding/OnboardingDialog.tsx:263
-#: src/features/settings/SettingsPage.tsx:102
+#: src/features/settings/SettingsPage.tsx:103
 msgid "Start with Windows"
 msgstr "Démarrer avec Windows"
 
@@ -3413,7 +3604,7 @@ msgstr "Lancement de {0}"
 msgid "Starts hidden in the notification area when you sign in."
 msgstr "Démarre masqué dans la zone de notification à l’ouverture de session."
 
-#: src/features/settings/SettingsPage.tsx:103
+#: src/features/settings/SettingsPage.tsx:104
 msgid "Starts hidden in the notification area when you sign in. No administrator rights needed."
 msgstr "Démarre masqué dans la zone de notification à l’ouverture de session. Aucun droit administrateur requis."
 
@@ -3422,6 +3613,7 @@ msgid "Starts with {letter}"
 msgstr "Commence par {letter}"
 
 #: src/features/cloud/CloudPage.tsx:264
+#: src/features/settings/DisconnectStoreDialog.tsx:59
 msgid "Stay connected"
 msgstr "Rester connecté"
 
@@ -3467,7 +3659,7 @@ msgstr "Les installations Steam, Epic Games, Xbox et GOG sont détectées automa
 msgid "Steam, Epic, Xbox and GOG games are found automatically. Use this for any other game."
 msgstr "Les jeux Steam, Epic, Xbox et GOG sont trouvés automatiquement. Utilisez ceci pour tout autre jeu."
 
-#: src/features/settings/SettingsPage.tsx:156
+#: src/features/settings/SettingsPage.tsx:157
 msgid "Steam’s profile page could not be read just now. Scan again later."
 msgstr "La page de profil Steam n’a pas pu être lue pour l’instant. Relancez un scan plus tard."
 
@@ -3523,7 +3715,7 @@ msgstr "Stockage"
 msgid "Storage figures appear once Google answers."
 msgstr "Les chiffres de stockage apparaissent dès que Google répond."
 
-#: src/features/settings/StoreAccountsBlock.tsx:64
+#: src/features/settings/StoreAccountsBlock.tsx:185
 msgid "Store accounts"
 msgstr "Comptes de boutiques"
 
@@ -3608,13 +3800,26 @@ msgstr "Synchronisation de {active}"
 msgid "Syncing…"
 msgstr "Synchronisation…"
 
-#: src/features/settings/SettingsPage.tsx:115
+#: src/features/settings/SettingsPage.tsx:116
 msgid "Tells you about problems that need attention (a failed backup, a save conflict, a Drive sign-in) while the window is hidden."
 msgstr "Vous prévient des problèmes à traiter (sauvegarde échouée, conflit de sauvegardes, connexion Drive) pendant que la fenêtre est masquée."
 
 #: src/features/settings/ArtworkSection.tsx:65
 msgid "Test the key"
 msgstr "Tester la clé"
+
+#: src/features/settings/StoreSignInDialog.tsx:75
+#: src/features/settings/StoreSignInDialog.tsx:189
+msgid "The account could not be connected"
+msgstr "Le compte n’a pas pu être connecté"
+
+#: src/features/settings/DisconnectStoreDialog.tsx:37
+msgid "The account could not be disconnected"
+msgstr "Le compte n’a pas pu être déconnecté"
+
+#: src/features/settings/StoreSignInDialog.tsx:248
+msgid "The browser could not be opened"
+msgstr "Le navigateur n’a pas pu être ouvert"
 
 #: src/features/console/views/use-settings-rows.ts:48
 msgid "The check failed. Try again."
@@ -3667,7 +3872,7 @@ msgstr "Le favori n’a pas pu être enregistré"
 msgid "The file picker could not be opened"
 msgstr "Le sélecteur de fichiers n’a pas pu s’ouvrir"
 
-#: src/features/settings/SettingsPage.tsx:194
+#: src/features/settings/SettingsPage.tsx:196
 msgid "The first place L8Play looks for where a game keeps its saves. It runs from the bundled Ludusavi tool and downloads the free community manifest."
 msgstr "Le premier endroit où L8Play cherche où un jeu range ses sauvegardes. Il utilise l’outil Ludusavi fourni et télécharge le manifeste communautaire gratuit."
 
@@ -3695,6 +3900,18 @@ msgstr "Le dossier que vous avez choisi"
 msgid "The game could not be linked"
 msgstr "Le jeu n’a pas pu être lié"
 
+#: src/features/library/RemoveGameDialog.tsx:89
+msgid "The game disappears from L8Play and later scans won’t add it back. Its files, saves and snapshots are kept, and Settings › Game libraries can put it back."
+msgstr "Le jeu disparaît de L8Play et les prochains scans ne le rajouteront pas. Ses fichiers, sauvegardes et snapshots sont conservés, et Paramètres › Bibliothèques de jeux permet de le remettre."
+
+#: src/features/library/RemoveGameDialog.tsx:88
+msgid "The game disappears from L8Play. Nothing is deleted from your PC: its files and saves stay where they are."
+msgstr "Le jeu disparaît de L8Play. Rien n’est supprimé de votre PC : ses fichiers et sauvegardes restent où ils sont."
+
+#: src/features/library/RemoveGameDialog.tsx:92
+msgid "The game is running: close it first."
+msgstr "Le jeu est en cours d’exécution : fermez-le d’abord."
+
 #: src/features/saves/snapshot-labels.ts:40
 msgid "The game or another program is still using its save files. Close it and try again."
 msgstr "Le jeu ou un autre programme utilise encore ses fichiers de sauvegarde. Fermez-le et réessayez."
@@ -3704,6 +3921,10 @@ msgstr "Le jeu ou un autre programme utilise encore ses fichiers de sauvegarde. 
 #: src/features/saves/RestoreSnapshotDialog.tsx:144
 msgid "The game will go back <0>{0} of play</0>, to {1}. Anything you did after that is only in your current save."
 msgstr "Le jeu reviendra en arrière de <0>{0} de jeu</0>, au {1}. Tout ce que vous avez fait ensuite n’existe que dans votre sauvegarde actuelle."
+
+#: src/features/settings/DisconnectStoreDialog.tsx:32
+msgid "The games it listed stay in your library."
+msgstr "Les jeux qu’il a listés restent dans votre bibliothèque."
 
 #: src/features/library/AddGameDialogs.tsx:123
 msgid "The games were not added"
@@ -3742,6 +3963,11 @@ msgstr "La clé a été refusée"
 #: src/features/settings/ArtworkSection.tsx:60
 msgid "The key works"
 msgstr "La clé fonctionne"
+
+#. placeholder {0}: info.lastError
+#: src/features/settings/StoreAccountsBlock.tsx:82
+msgid "The last read failed: {0}"
+msgstr "La dernière lecture a échoué : {0}"
 
 #: src/features/saves/SaveLocationsCard.tsx:119
 msgid "The location was not removed"
@@ -3806,6 +4032,10 @@ msgstr "Les fichiers du snapshot sont copiés par-dessus. Tout fichier remplacé
 msgid "The store could not be opened"
 msgstr "Le store n’a pas pu être ouvert"
 
+#: src/features/settings/StoreAccountsBlock.tsx:80
+msgid "The store no longer accepts the saved sign-in."
+msgstr "Le store n’accepte plus la connexion enregistrée."
+
 #: src/features/updates/UpdatesSection.tsx:77
 msgid "The update check failed"
 msgstr "La vérification des mises à jour a échoué"
@@ -3823,14 +4053,18 @@ msgid "The version you don’t use is kept as a snapshot."
 msgstr "La version que vous n’utilisez pas est gardée comme snapshot."
 
 #: src/features/console/views/use-settings-rows.ts:102
-#: src/features/settings/SettingsPage.tsx:56
-#: src/features/settings/SettingsPage.tsx:60
+#: src/features/settings/SettingsPage.tsx:57
+#: src/features/settings/SettingsPage.tsx:61
 msgid "Theme"
 msgstr "Thème"
 
 #: src/features/saves/FindSavesDialog.tsx:78
 msgid "These folders exist on this PC and look like this game’s saves. Check the evidence, then add the ones that are right. Nothing is backed up until you do."
 msgstr "Ces dossiers existent sur ce PC et ressemblent aux sauvegardes de ce jeu. Vérifiez les preuves, puis ajoutez ceux qui sont bons. Rien n’est sauvegardé tant que vous ne le faites pas."
+
+#: src/features/settings/RemovedGamesBlock.tsx:32
+msgid "These games were removed from your library. Scans don’t add them back; their saves and snapshots are kept."
+msgstr "Ces jeux ont été retirés de votre bibliothèque. Les scans ne les rajoutent pas ; leurs sauvegardes et snapshots sont conservés."
 
 #: src/features/game-details/InstallSavesGame.tsx:87
 msgid "These saves are kept, but the game itself is not on this PC. Install it from a store you own it on, or link it to a copy you already have."
@@ -3857,7 +4091,7 @@ msgstr "Ce dossier n’a pas été ajouté"
 msgid "This game could not be added"
 msgstr "Ce jeu n’a pas pu être ajouté"
 
-#: src/features/game-details/GameDetailsPage.tsx:47
+#: src/features/game-details/GameDetailsPage.tsx:49
 msgid "This game is no longer in your library"
 msgstr "Ce jeu n’est plus dans votre bibliothèque"
 
@@ -3909,6 +4143,10 @@ msgstr "Ce snapshot a été importé d’une ancienne sauvegarde. Restaurez-le d
 #: src/features/library/use-game-actions.ts:33
 msgid "through GOG Galaxy"
 msgstr "via GOG Galaxy"
+
+#: src/features/settings/StoreAccountsBlock.tsx:74
+msgid "Through GOG Galaxy"
+msgstr "Via GOG Galaxy"
 
 #: src/features/library/use-game-actions.ts:30
 msgid "through Steam"
@@ -3983,7 +4221,7 @@ msgstr "Mise à jour disponible"
 msgid "Update now"
 msgstr "Mettre à jour maintenant"
 
-#: src/features/settings/SettingsPage.tsx:286
+#: src/features/settings/SettingsPage.tsx:288
 msgid "Updates"
 msgstr "Mises à jour"
 
@@ -4006,7 +4244,7 @@ msgstr "Envoie les nouveaux snapshots et cherche ceux des autres PC"
 msgid "Upload pending"
 msgstr "Envoi en attente"
 
-#: src/features/settings/SettingsPage.tsx:219
+#: src/features/settings/SettingsPage.tsx:221
 msgid "Upload snapshots automatically"
 msgstr "Envoyer les snapshots automatiquement"
 
@@ -4052,6 +4290,10 @@ msgstr "Les envois s’arrêtent et l’accès de L8Play à votre Drive est rév
 #: src/features/cloud/ConflictDialog.tsx:99
 msgid "Use Drive version"
 msgstr "Utiliser la version Drive"
+
+#: src/features/settings/StoreAccountsBlock.tsx:166
+msgid "Use GOG Galaxy"
+msgstr "Utiliser GOG Galaxy"
 
 #: src/features/settings/SteamKeyBlock.tsx:43
 msgid "Use my Steam Web API key"
@@ -4104,7 +4346,7 @@ msgstr "Vérifiée"
 msgid "Verify every snapshot"
 msgstr "Vérifier chaque snapshot"
 
-#: src/features/settings/SettingsPage.tsx:243
+#: src/features/settings/SettingsPage.tsx:245
 msgid "Version"
 msgstr "Version"
 
@@ -4125,6 +4367,10 @@ msgstr "Affichage"
 #: src/features/console/views/use-settings-rows.ts:62
 msgid "Volume"
 msgstr "Volume"
+
+#: src/features/settings/StoreSignInDialog.tsx:133
+msgid "Waiting for Epic Games…"
+msgstr "En attente d’Epic Games…"
 
 #: src/features/cloud/CloudPage.tsx:61
 #: src/features/cloud/CloudPage.tsx:120
@@ -4153,7 +4399,7 @@ msgstr "Nous cherchons les lanceurs de jeux sur ce PC. Relancez l’analyse quan
 msgid "Welcome"
 msgstr "Bienvenue"
 
-#: src/features/dashboard/DashboardPage.tsx:48
+#: src/features/dashboard/DashboardPage.tsx:50
 #: src/features/onboarding/OnboardingDialog.tsx:197
 msgid "Welcome to L8Play"
 msgstr "Bienvenue sur L8Play"
@@ -4178,7 +4424,7 @@ msgstr "Où sont vos jeux ?"
 msgid "While playing"
 msgstr "Pendant la partie"
 
-#: src/features/settings/SettingsPage.tsx:114
+#: src/features/settings/SettingsPage.tsx:115
 msgid "Windows notifications"
 msgstr "Notifications Windows"
 
@@ -4190,7 +4436,7 @@ msgstr "Indiqué dans la note fournie avec la sauvegarde"
 msgid "Wrong game? Search another title"
 msgstr "Mauvais jeu ? Cherchez un autre titre"
 
-#: src/features/settings/StoreAccountsBlock.tsx:82
+#: src/features/settings/StoreAccountsBlock.tsx:228
 msgid "Xbox (Microsoft account)"
 msgstr "Xbox (compte Microsoft)"
 
@@ -4206,6 +4452,15 @@ msgstr "Vous êtes hors ligne"
 #: src/features/updates/UpdatesSection.tsx:127
 msgid "You are running the latest version."
 msgstr "Vous utilisez la dernière version."
+
+#: src/features/library/RemoveGameDialog.tsx:42
+msgid "You can add it again at any time."
+msgstr "Vous pouvez le rajouter à tout moment."
+
+#: src/features/settings/StoreSignInDialog.tsx:113
+#: src/features/settings/StoreSignInDialog.tsx:213
+msgid "You sign in on {storeName}’s own page: L8Play never sees your password."
+msgstr "Vous vous connectez sur la page de {storeName} elle-même : L8Play ne voit jamais votre mot de passe."
 
 #: src/features/console/components/modals/ConfirmExitModal.tsx:55
 msgid "You will go back to the desktop interface. Your games and saves are not affected."
@@ -4235,13 +4490,17 @@ msgstr "Votre sauvegarde actuelle n’est pas touchée. Cette action est irréve
 msgid "Your entire gaming world."
 msgstr "Tout votre univers de jeu."
 
-#: src/features/dashboard/DashboardPage.tsx:51
+#: src/features/dashboard/DashboardPage.tsx:53
 msgid "Your entire gaming world. One place."
 msgstr "Tout votre univers de jeu. Au même endroit."
 
 #: src/components/shell/QuickRail.tsx:94
 msgid "Your favourite games will appear here"
 msgstr "Vos jeux favoris apparaîtront ici"
+
+#: src/features/settings/StoreSignInDialog.tsx:39
+msgid "Your games could not be listed yet. L8Play tries again at the next scan."
+msgstr "Vos jeux n’ont pas encore pu être listés. L8Play réessaiera au prochain scan."
 
 #: src/features/artwork/ArtworkDialog.tsx:71
 msgid "Your image"
@@ -4275,6 +4534,6 @@ msgstr "Vos sauvegardes sont prêtes à être vérifiées"
 msgid "Your saves were imported"
 msgstr "Vos sauvegardes ont été importées"
 
-#: src/features/settings/SettingsPage.tsx:154
+#: src/features/settings/SettingsPage.tsx:155
 msgid "Your Steam profile’s game details are private: set them to public to list owned games."
 msgstr "Les détails de jeux de votre profil Steam sont privés : passez-les en public pour lister les jeux possédés."

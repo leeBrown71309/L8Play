@@ -1,0 +1,20 @@
+{
+  "Code or page text": "Code ou texte de la page",
+  "Connect {storeName}": "Connecter {storeName}",
+  "Epic then shows a short page of text. Copy the value after “authorizationCode” (or the whole page) and paste it here. The code expires after a few minutes.": "Epic affiche ensuite une courte page de texte. Copiez la valeur après « authorizationCode » (ou toute la page) et collez-la ici. Le code expire au bout de quelques minutes.",
+  "GOG then shows an almost empty page. Copy its whole address from the browser’s address bar and paste it here.": "GOG affiche ensuite une page presque vide. Copiez son adresse complète depuis la barre d’adresse du navigateur et collez-la ici.",
+  "Open the sign-in page": "Ouvrir la page de connexion",
+  "Open the sign-in page in your browser and sign in any way you like: email, Google, Steam, Apple, console…": "Ouvrez la page de connexion dans votre navigateur et connectez-vous comme vous le souhaitez : e-mail, Google, Steam, Apple, console…",
+  "Page address": "Adresse de la page",
+  "Sign in in a L8Play window instead": "Se connecter plutôt dans une fenêtre L8Play",
+  "Signing in with an email and a password only?": "Vous vous connectez uniquement avec un e-mail et un mot de passe ?",
+  "The browser could not be opened": "Le navigateur n’a pas pu être ouvert",
+  "You sign in on {storeName}’s own page: L8Play never sees your password.": "Vous vous connectez sur la page de {storeName} elle-même : L8Play ne voit jamais votre mot de passe.",
+  "Code shown on Epic’s page:": "Code affiché sur la page d’Epic :",
+  "Epic Games opened in your browser. Sign in any way you like (email, Google, Steam, console…), then confirm. L8Play connects by itself as soon as you do.": "Epic Games s’est ouvert dans votre navigateur. Connectez-vous comme vous le souhaitez (e-mail, Google, Steam, console…), puis confirmez. L8Play se connecte tout seul dès que c’est fait.",
+  "L8Play opens Epic Games in your browser. Sign in any way you like (email, Google, Steam, console…) and confirm: nothing to copy.": "L8Play ouvre Epic Games dans votre navigateur. Connectez-vous comme vous le souhaitez (e-mail, Google, Steam, console…) et confirmez : rien à copier.",
+  "Open Epic Games": "Ouvrir Epic Games",
+  "Open the page again": "Rouvrir la page",
+  "Problem? Paste a code instead": "Un problème ? Coller un code à la place",
+  "Waiting for Epic Games…": "En attente d’Epic Games…"
+}
