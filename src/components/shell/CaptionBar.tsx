@@ -30,6 +30,16 @@ export function CaptionBar() {
   const { t } = useLingui();
   return (
     <div data-tauri-drag-region className="l8-capbar" onDoubleClick={() => void runWindowAction("toggleMaximize")}>
+      {import.meta.env.DEV ? (
+        // Development builds only: tells this test app apart from the installed one at a glance.
+        <span
+          data-tauri-drag-region
+          className="l8-dev-badge"
+          title={t`Development build: its own data, not the installed app's`}
+        >
+          {t`Dev app`}
+        </span>
+      ) : null}
       <div className="l8-caption" onDoubleClick={(event) => event.stopPropagation()}>
         <button
           type="button"

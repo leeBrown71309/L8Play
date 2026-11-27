@@ -17,7 +17,9 @@ use l8_core::stores::StoreAccounts;
 use l8_core::stores::epic_device::DeviceSession;
 use l8_core::{CoreError, CoreResult};
 
-const DEFAULT_SNAPSHOT_SUBFOLDER: [&str; 2] = ["L8Play", "Snapshots"];
+/// A debug build (the dev app) writes its snapshots apart from the installed app's.
+const DEFAULT_SNAPSHOT_SUBFOLDER: [&str; 2] =
+    if cfg!(debug_assertions) { ["L8Play Dev", "Snapshots"] } else { ["L8Play", "Snapshots"] };
 /// The folder name used before the app was renamed (with a space).
 const LEGACY_SNAPSHOT_SUBFOLDER: [&str; 2] = ["L8 Play", "Snapshots"];
 
@@ -72,7 +74,8 @@ impl AppState {
     fn migrate_default_snapshot_folder(&self) {
         let custom =
             SettingsRepository::new(&self.db).load().map(|settings| !settings.snapshot_folder.trim().is_empty());
-        if custom.unwrap_or(true) {
+        // The dev app must never move the installed app's folders.
+        if cfg!(debug_assertions) || custom.unwrap_or(true) {
             return;
         }
         let join = |parts: [&str; 2]| parts.iter().fold(self.documents_dir.clone(), |path, part| path.join(part));

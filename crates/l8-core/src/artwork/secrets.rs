@@ -10,7 +10,9 @@ pub const STEAMGRIDDB_KEY: &str = "steamgriddb";
 /// The user's own Steam Web API key (lists the games their account owns).
 pub const STEAM_WEB_API_KEY: &str = "steam-web-api";
 
-const CREDENTIAL_SERVICE: &str = "L8Play";
+/// Debug builds (`bun run tauri:dev`) use their own entries, so testing never reads or overwrites the
+/// keys and tokens of the installed app.
+const CREDENTIAL_SERVICE: &str = if cfg!(debug_assertions) { "L8Play Dev" } else { "L8Play" };
 
 pub trait SecretStore: Send + Sync {
     fn get(&self, name: &str) -> CoreResult<Option<String>>;

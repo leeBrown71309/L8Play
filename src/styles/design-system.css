@@ -2517,6 +2517,19 @@
     background: #c42b1c;
     color: #ffffff;
   }
+  /* Development builds only (see CaptionBar). */
+  .l8-dev-badge {
+    align-self: center;
+    margin-right: auto;
+    margin-left: 12px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--l8-flare);
+    color: var(--l8-on-flare);
+    font: 700 11px/16px var(--l8-font-sans);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
 
   .l8-rail {
     grid-column: 1;
