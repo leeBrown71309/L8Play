@@ -2,6 +2,8 @@ import type { AppSettings } from "@/lib/bindings/AppSettings";
 import type { GameSummary } from "@/lib/bindings/GameSummary";
 import type { SettingsPatch } from "@/lib/bindings/SettingsPatch";
 import type { SnapshotSummary } from "@/lib/bindings/SnapshotSummary";
+import type { StoreAccountInfo } from "@/lib/bindings/StoreAccountInfo";
+import type { StoreId } from "@/lib/bindings/StoreId";
 import type { ArtworkSelection } from "@/lib/bindings/ArtworkSelection";
 import type { ClientSource } from "@/lib/bindings/ClientSource";
 import type { CloudStatus } from "@/lib/bindings/CloudStatus";
@@ -45,6 +47,37 @@ function applyPatch(current: AppSettings, patch: SettingsPatch): AppSettings {
 let library: GameSummary[] = sampleLibrary();
 /** Games removed in the preview, kept so Settings can put them back. */
 let hiddenGames: GameSummary[] = [];
+/** Store cards of the preview: GOG Galaxy is "installed" so both GOG routes can be tried. */
+const storeAccounts = new Map<StoreId, StoreAccountInfo>();
+
+function storeCard(store: StoreId): StoreAccountInfo {
+  return (
+    storeAccounts.get(store) ?? {
+      store,
+      connection: "not_connected",
+      mode: null,
+      accountName: null,
+      lastSyncAt: null,
+      lastSyncCount: null,
+      lastError: null,
+      galaxyAvailable: store === "gog",
+    }
+  );
+}
+
+function connectPreviewStore(store: StoreId, mode: StoreAccountInfo["mode"]): StoreAccountInfo {
+  const card: StoreAccountInfo = {
+    ...storeCard(store),
+    connection: "connected",
+    mode,
+    accountName: mode === "galaxy" ? null : "PreviewPlayer",
+    lastSyncAt: new Date().toISOString(),
+    lastSyncCount: store === "epic" ? 214 : 37,
+    lastError: null,
+  };
+  storeAccounts.set(store, card);
+  return card;
+}
 let snapshots: SnapshotSummary[] = sampleSnapshots(null);
 let artworkKeySaved = false;
 let steamKeySaved = false;
@@ -128,6 +161,26 @@ const handlers: Handlers = {
     return keep ? "hidden" : "deleted";
   },
   list_hidden_games: () => hiddenGames,
+  get_store_accounts: () => (["epic", "gog"] as const).map(storeCard),
+  connect_store_account: ({ store }) => connectPreviewStore(store, "account"),
+  open_store_sign_in_page: () => null,
+  start_epic_sign_in: () => ({
+    userCode: "SGGCXTRM",
+    verificationUrl: "https://www.epicgames.com/activate?userCode=SGGCXTRM",
+  }),
+  open_epic_sign_in_page: () => null,
+  // The preview "confirms" at once; the desktop app waits for the user on Epic's page.
+  finish_epic_sign_in: () => connectPreviewStore("epic", "account"),
+  cancel_epic_sign_in: () => null,
+  connect_store_with_code: ({ store, pasted }) => {
+    if (pasted.trim().length < 16) throw new AppError("validation", "no code found in what was pasted");
+    return connectPreviewStore(store, "account");
+  },
+  connect_gog_galaxy: () => connectPreviewStore("gog", "galaxy"),
+  disconnect_store_account: ({ store }) => {
+    storeAccounts.delete(store);
+    return storeCard(store);
+  },
   restore_game: ({ gameId }) => {
     const game = hiddenGames.find((candidate) => candidate.id === gameId);
     if (!game) throw new AppError("not_found", `game ${gameId}`);

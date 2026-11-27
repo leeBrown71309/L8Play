@@ -6,6 +6,8 @@ export const queryKeys = {
   game: (gameId: number) => ["games", gameId] as const,
   /** Removed games that were kept (hidden); under `games` so library changes refresh it. */
   hiddenGames: ["games", "hidden"] as const,
+  /** Epic and GOG account cards; under `games` so every scan refreshes their last-read outcome. */
+  storeAccounts: ["games", "store-accounts"] as const,
   runningGames: ["running-games"] as const,
   /** Installed games a saves-only game could be joined to. */
   linkCandidates: (gameId: number) => ["games", gameId, "link-candidates"] as const,

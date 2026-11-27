@@ -149,7 +149,7 @@ function LibrariesSection() {
         />
         <ToggleSetting
           title={t`Show games I own but haven’t installed`}
-          description={t`Lists the games your Steam account owns, read from Steam with your own free Steam Web API key or from your public profile. Nothing is sent about you except the request itself. Epic and other stores don’t offer this without signing in, so only Steam is listed.`}
+          description={t`Lists the games your Steam account owns, read from Steam with your own free Steam Web API key or from your public profile. Nothing is sent about you except the request itself. Epic and GOG games are listed from their store accounts below.`}
           note={
             settings.showOwnedNotInstalled && ownedStatus === "private"
               ? t`Your Steam profile’s game details are private: set them to public to list owned games.`

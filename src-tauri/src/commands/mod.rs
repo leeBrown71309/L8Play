@@ -7,4 +7,5 @@ pub mod import;
 pub mod library;
 pub mod saves;
 pub mod settings;
+pub mod stores;
 pub mod system;

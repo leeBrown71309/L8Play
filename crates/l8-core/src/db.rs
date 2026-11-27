@@ -18,6 +18,7 @@ const MIGRATIONS_SLICE: &[M<'_>] = &[
     M::up(include_str!("../migrations/0003_xbox_and_gog.sql")),
     M::up(include_str!("../migrations/0004_snapshot_storage.sql")),
     M::up(include_str!("../migrations/0005_archived_games.sql")),
+    M::up(include_str!("../migrations/0006_store_accounts.sql")),
 ];
 const MIGRATIONS: Migrations<'_> = Migrations::from_slice(MIGRATIONS_SLICE);
 

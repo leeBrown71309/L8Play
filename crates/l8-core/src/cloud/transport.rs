@@ -1,6 +1,7 @@
-//! HTTP transport for the Google APIs: any method, bodies, response headers, streamed downloads.
-//! Only Google's OAuth and Drive hosts are reachable, over HTTPS; status codes are returned to the
-//! caller (not turned into errors) because the resumable-upload protocol uses 308 as a normal answer.
+//! HTTP transport for the Google APIs and the store accounts: any method, bodies, response headers,
+//! streamed downloads. Each transport reaches only its own allow-list of hosts, over HTTPS; status codes
+//! are returned to the caller (not turned into errors) because the resumable-upload protocol uses 308 as
+//! a normal answer.
 
 use std::io::Write;
 use std::time::Duration;
@@ -9,8 +10,18 @@ use ureq::Agent;
 
 use crate::error::{CoreError, CoreResult};
 
-const ALLOWED_HOSTS: [&str; 4] =
-    ["accounts.google.com", "oauth2.googleapis.com", "www.googleapis.com", "upload.googleapis.com"];
+const GOOGLE_HOSTS: &[&str] =
+    &["accounts.google.com", "oauth2.googleapis.com", "www.googleapis.com", "upload.googleapis.com"];
+
+/// Epic Games and GOG account services (sign-in tokens, owned games, titles).
+const STORE_HOSTS: &[&str] = &[
+    "account-public-service-prod03.ol.epicgames.com",
+    "library-service.live.use1a.on.epicgames.com",
+    "catalog-public-service-prod06.ol.epicgames.com",
+    "auth.gog.com",
+    "embed.gog.com",
+    "api.gog.com",
+];
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(120);
 const MAX_RESPONSE_BYTES: u64 = 8 * 1024 * 1024;
 const USER_AGENT: &str = concat!("L8Play/", env!("CARGO_PKG_VERSION"), " (personal, non-commercial game library)");
@@ -81,18 +92,29 @@ pub trait Transport: Send + Sync {
     fn download(&self, url: &str, headers: &[(String, String)], sink: &mut dyn Write) -> CoreResult<u16>;
 }
 
-fn is_allowed(url: &str) -> bool {
+fn is_allowed(hosts: &[&str], url: &str) -> bool {
     url.strip_prefix("https://")
         .and_then(|rest| rest.split(['/', '?', '#']).next())
-        .is_some_and(|host| ALLOWED_HOSTS.contains(&host))
+        .is_some_and(|host| hosts.contains(&host))
 }
 
 pub struct UreqTransport {
     agent: Agent,
+    hosts: &'static [&'static str],
 }
 
 impl UreqTransport {
+    /// The Google Drive transport.
     pub fn new() -> Self {
+        Self::with_hosts(GOOGLE_HOSTS)
+    }
+
+    /// The store accounts transport (Epic Games, GOG).
+    pub fn for_stores() -> Self {
+        Self::with_hosts(STORE_HOSTS)
+    }
+
+    fn with_hosts(hosts: &'static [&'static str]) -> Self {
         let agent: Agent = Agent::config_builder()
             .timeout_global(Some(REQUEST_TIMEOUT))
             .user_agent(USER_AGENT)
@@ -100,7 +122,7 @@ impl UreqTransport {
             .max_redirects(0)
             .build()
             .into();
-        Self { agent }
+        Self { agent, hosts }
     }
 }
 
@@ -116,8 +138,8 @@ fn network_error(error: &ureq::Error) -> CoreError {
 
 impl Transport for UreqTransport {
     fn send(&self, request: &Request) -> CoreResult<Response> {
-        if !is_allowed(&request.url) {
-            return Err(CoreError::External("the address is not an allowed Google host".into()));
+        if !is_allowed(self.hosts, &request.url) {
+            return Err(CoreError::External("the address is not an allowed host".into()));
         }
         let apply = |builder: ureq::RequestBuilder<ureq::typestate::WithBody>| {
             request.headers.iter().fold(builder, |builder, (name, value)| builder.header(name, value))
@@ -149,8 +171,8 @@ impl Transport for UreqTransport {
     }
 
     fn download(&self, url: &str, headers: &[(String, String)], sink: &mut dyn Write) -> CoreResult<u16> {
-        if !is_allowed(url) {
-            return Err(CoreError::External("the address is not an allowed Google host".into()));
+        if !is_allowed(self.hosts, url) {
+            return Err(CoreError::External("the address is not an allowed host".into()));
         }
         let builder = headers.iter().fold(self.agent.get(url), |builder, (name, value)| builder.header(name, value));
         let mut response = builder.call().map_err(|error| network_error(&error))?;
@@ -168,11 +190,23 @@ mod tests {
 
     #[test]
     fn only_google_hosts_over_https_are_reachable() {
-        assert!(is_allowed("https://www.googleapis.com/drive/v3/files"));
-        assert!(is_allowed("https://oauth2.googleapis.com/token"));
-        assert!(!is_allowed("http://www.googleapis.com/drive/v3/files"));
-        assert!(!is_allowed("https://www.googleapis.com.evil.example/x"));
-        assert!(!is_allowed("https://evil.example/www.googleapis.com"));
+        assert!(is_allowed(GOOGLE_HOSTS, "https://www.googleapis.com/drive/v3/files"));
+        assert!(is_allowed(GOOGLE_HOSTS, "https://oauth2.googleapis.com/token"));
+        assert!(!is_allowed(GOOGLE_HOSTS, "http://www.googleapis.com/drive/v3/files"));
+        assert!(!is_allowed(GOOGLE_HOSTS, "https://www.googleapis.com.evil.example/x"));
+        assert!(!is_allowed(GOOGLE_HOSTS, "https://evil.example/www.googleapis.com"));
+        assert!(!is_allowed(GOOGLE_HOSTS, "https://auth.gog.com/token"), "each transport has its own hosts");
+    }
+
+    #[test]
+    fn store_transport_reaches_only_store_hosts() {
+        assert!(is_allowed(STORE_HOSTS, "https://auth.gog.com/token?grant_type=refresh_token"));
+        assert!(is_allowed(
+            STORE_HOSTS,
+            "https://library-service.live.use1a.on.epicgames.com/library/api/public/items"
+        ));
+        assert!(!is_allowed(STORE_HOSTS, "https://www.googleapis.com/drive/v3/files"));
+        assert!(!is_allowed(STORE_HOSTS, "https://auth.gog.com.evil.example/token"));
     }
 
     #[test]

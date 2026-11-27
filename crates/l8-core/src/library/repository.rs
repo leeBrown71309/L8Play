@@ -15,6 +15,7 @@ use crate::library::{ArtworkUrls, GameDetail, GameRemoval, GameSummary, LaunchTa
 use crate::platforms::steam_owned::OwnedGame;
 use crate::platforms::{Discovery, Platform};
 use crate::saves::normalize_path;
+use crate::stores::OwnedTitle;
 
 /// Counts produced by merging one platform's discovery.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -143,33 +144,52 @@ impl<'db> LibraryRepository<'db> {
     /// as "not installed"). Existing games are never removed or renamed; a game with no recorded
     /// playtime takes the account's. Returns how many games were created.
     pub fn merge_owned_steam(&self, owned: &[OwnedGame]) -> CoreResult<u32> {
+        self.merge_owned_rows(
+            Platform::Steam,
+            owned.iter().map(|game| (game.app_id.as_str(), game.title.as_str(), game.playtime_seconds)),
+        )
+    }
+
+    /// Adds the games a store account owns (Epic, GOG) the same way as the owned Steam games.
+    pub fn merge_owned(&self, platform: Platform, owned: &[OwnedTitle]) -> CoreResult<u32> {
+        self.merge_owned_rows(
+            platform,
+            owned.iter().map(|game| (game.platform_game_id.as_str(), game.title.as_str(), None)),
+        )
+    }
+
+    fn merge_owned_rows<'a>(
+        &self,
+        platform: Platform,
+        owned: impl Iterator<Item = (&'a str, &'a str, Option<i64>)>,
+    ) -> CoreResult<u32> {
         let mut connection = self.db.connection()?;
         let tx = connection.transaction()?;
         let now = now_rfc3339();
-        let platform = Platform::Steam.as_db_id();
+        let platform = platform.as_db_id();
         let mut added = 0;
-        for game in owned {
+        for (platform_game_id, title, playtime_seconds) in owned {
             let existing: Option<i64> = tx
                 .query_row(
                     "SELECT id FROM games WHERE platform_id = ?1 AND platform_game_id = ?2",
-                    params![platform, game.app_id],
+                    params![platform, platform_game_id],
                     |row| row.get(0),
                 )
                 .optional()?;
             let game_id = match existing {
                 Some(id) => id,
                 None => {
-                    let slug = unique_slug(&tx, &game.title)?;
+                    let slug = unique_slug(&tx, title)?;
                     tx.execute(
                         "INSERT INTO games (platform_id, platform_game_id, title, sort_title, slug, added_at, updated_at)
                          VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?6)",
-                        params![platform, game.app_id, game.title, sort_title(&game.title), slug, now],
+                        params![platform, platform_game_id, title, sort_title(title), slug, now],
                     )?;
                     added += 1;
                     tx.last_insert_rowid()
                 }
             };
-            if let Some(seconds) = game.playtime_seconds {
+            if let Some(seconds) = playtime_seconds {
                 tx.execute(
                     "UPDATE games SET playtime_seconds = ?2 WHERE id = ?1 AND playtime_seconds = 0",
                     params![game_id, seconds],
@@ -178,6 +198,18 @@ impl<'db> LibraryRepository<'db> {
         }
         tx.commit()?;
         Ok(added)
+    }
+
+    /// Titles of a platform's games by platform id (an Epic sync only looks up games it does not know).
+    pub fn titles_by_platform_id(&self, platform: Platform) -> CoreResult<std::collections::BTreeMap<String, String>> {
+        let connection = self.db.connection()?;
+        let mut statement = connection.prepare(
+            "SELECT platform_game_id, title FROM games WHERE platform_id = ?1 AND platform_game_id IS NOT NULL",
+        )?;
+        let titles = statement
+            .query_map([platform.as_db_id()], |row| Ok((row.get(0)?, row.get(1)?)))?
+            .collect::<Result<_, _>>()?;
+        Ok(titles)
     }
 
     /// Adds a game by its executable. Re-adding the same executable returns the existing game.

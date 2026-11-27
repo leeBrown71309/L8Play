@@ -82,7 +82,7 @@ pub struct ScanReport {
     pub warnings: Vec<String>,
     /// Outcome of listing the Steam games the account owns but has not installed.
     pub owned_library: OwnedLibraryStatus,
-    /// Owned, not installed Steam games added to the library by that lookup.
+    /// Owned, not installed games added by that pass (Steam, then the connected Epic and GOG accounts).
     pub owned_added: u32,
 }
 

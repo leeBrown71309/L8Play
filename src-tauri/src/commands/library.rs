@@ -37,8 +37,8 @@ fn run_local_scan(state: &AppState) -> CoreResult<ScanReport> {
 }
 
 /// The full scan (startup and the "Scan libraries" button): the local scan, then, when the setting is
-/// on, the Steam games the account owns but has not installed. That second step reads the public
-/// Steam profile, never fails the scan and never removes anything.
+/// on, the Steam games the account owns but has not installed, then the games of the connected store
+/// accounts. Those steps never fail the scan and never remove anything.
 pub fn run_scan(state: &AppState) -> CoreResult<ScanReport> {
     let mut report = run_local_scan(state)?;
     let enabled = SettingsRepository::new(&state.db).load().map(|settings| settings.show_owned_not_installed)?;
@@ -58,6 +58,11 @@ pub fn run_scan(state: &AppState) -> CoreResult<ScanReport> {
     report.owned_added = owned.added;
     report.added += owned.added;
     report.total += owned.added;
+    // Connected store accounts (Epic, GOG): never fails the scan, each outcome lands on its Settings card.
+    let stores = state.store_accounts().sync_all();
+    report.owned_added += stores.added;
+    report.added += stores.added;
+    report.total += stores.added;
     Ok(report)
 }
 

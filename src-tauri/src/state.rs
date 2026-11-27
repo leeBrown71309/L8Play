@@ -1,6 +1,7 @@
 //! Shared application state managed by Tauri.
 
 use std::path::{Path, PathBuf};
+use std::sync::atomic::AtomicBool;
 use std::sync::{Mutex, MutexGuard};
 
 use l8_core::artwork::{ArtworkService, CredentialManagerStore, UreqHttp};
@@ -12,6 +13,8 @@ use l8_core::platforms::steam_owned::OwnedLibraryStatus;
 use l8_core::saves::LudusaviCli;
 use l8_core::settings::SettingsRepository;
 use l8_core::snapshots::migrate_legacy_root;
+use l8_core::stores::StoreAccounts;
+use l8_core::stores::epic_device::DeviceSession;
 use l8_core::{CoreError, CoreResult};
 
 const DEFAULT_SNAPSHOT_SUBFOLDER: [&str; 2] = ["L8Play", "Snapshots"];
@@ -27,6 +30,12 @@ pub struct AppState {
     http: UreqHttp,
     /// Transport for the Google APIs (OAuth and Drive).
     google: UreqTransport,
+    /// Transport for the store accounts (Epic Games, GOG): their hosts only.
+    stores: UreqTransport,
+    /// The Epic device sign-in in progress (memory only) and when it started.
+    pub epic_device: Mutex<Option<(DeviceSession, std::time::Instant)>>,
+    /// Set when the user closes the Epic sign-in dialog: the waiting loop stops.
+    pub epic_device_cancelled: AtomicBool,
     /// Cached Google access token (memory only) and its expiry.
     token_cache: Mutex<Option<(String, std::time::Instant)>>,
     /// One cloud pass at a time: the worker and "Sync now" never overlap.
@@ -86,6 +95,9 @@ impl AppState {
             secrets: CredentialManagerStore,
             http: UreqHttp::new(),
             google: UreqTransport::new(),
+            stores: UreqTransport::for_stores(),
+            epic_device: Mutex::new(None),
+            epic_device_cancelled: AtomicBool::new(false),
             token_cache: Mutex::new(None),
             cloud_lock: Mutex::new(()),
             artwork_root,
@@ -145,6 +157,15 @@ impl AppState {
 
     pub fn secrets(&self) -> &CredentialManagerStore {
         &self.secrets
+    }
+
+    /// Store accounts (Epic Games, GOG) with the Credential Manager and the store transport.
+    pub fn store_accounts(&self) -> StoreAccounts<'_> {
+        StoreAccounts::new(&self.db, &self.secrets, &self.stores)
+    }
+
+    pub fn store_transport(&self) -> &UreqTransport {
+        &self.stores
     }
 
     pub fn google(&self) -> &UreqTransport {
