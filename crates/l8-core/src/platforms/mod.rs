@@ -26,6 +26,8 @@ pub enum Platform {
     Xbox,
     Gog,
     Standalone,
+    /// A game file started through an emulator the user added (see [`crate::emulation`]).
+    Emulated,
 }
 
 impl Platform {
@@ -37,6 +39,7 @@ impl Platform {
             Self::Xbox => "xbox",
             Self::Gog => "gog",
             Self::Standalone => "standalone",
+            Self::Emulated => "emulated",
         }
     }
 
@@ -47,6 +50,7 @@ impl Platform {
             "xbox" => Some(Self::Xbox),
             "gog" => Some(Self::Gog),
             "standalone" => Some(Self::Standalone),
+            "emulated" => Some(Self::Emulated),
             _ => None,
         }
     }

@@ -5,12 +5,10 @@ Items are grouped, not ranked. Move an item to the roadmap (`architecture/08-roa
 
 ## Waiting on a decision or an external step
 
-- **Store accounts (Epic, Xbox, GOG; Steam sign-in).** The Settings › Game Libraries › Store accounts cards are an inert preview. Feasibility notes:
+- **Store accounts: Xbox (Microsoft account).** Epic (unofficial launcher sign-in) and GOG (sign-in or the local GOG Galaxy database) are connected from Settings › Game Libraries › Store accounts. Still open:
+  - Xbox / Microsoft: official Microsoft sign-in needs a free Azure app registration created by the maintainer, and the API does not list a full library. Its card stays "Coming soon".
   - Steam: owned library through the user's own Web API key works today; an OpenID sign-in would only give the SteamID.
-  - GOG: owned games can be read from the local GOG Galaxy database without signing in.
-  - Epic: no official public API; the unofficial launcher API may break the terms of use.
-  - Xbox / Microsoft: official Microsoft sign-in with a free Azure app registration, but the API does not list a full library.
-  - Install buttons can use each store's deep link (`steam://install/…`, GOG Galaxy and Epic launcher links, Microsoft Store links); no paid service is needed.
+  - Epic install deep link: a not-installed Epic game opens the launcher with `action=launch`; check whether the launcher needs `<namespace>:<catalogItemId>:<appName>` with `action=install` to show its install dialog.
 - **Google verification.** `drive.file` is a non-sensitive scope. Check the Verification Center in Google Cloud Console; brand verification needs a public home page, a privacy policy and a domain the maintainer owns.
 - **Windows code signing.** Removes the SmartScreen warning; certificates are paid, so only if wanted.
 

@@ -19,10 +19,15 @@ export const router = createHashRouter([
         lazy: async () => ({ Component: (await import("@/features/game-details/GameDetailsPage")).GameDetailsPage }),
       },
       {
+        path: ROUTES.emulation,
+        lazy: async () => ({ Component: (await import("@/features/emulation/EmulationPage")).EmulationPage }),
+      },
+      {
         path: ROUTES.saves,
         lazy: async () => ({ Component: (await import("@/features/save-manager/SaveManagerPage")).SaveManagerPage }),
       },
       { path: ROUTES.cloud, lazy: async () => ({ Component: (await import("@/features/cloud/CloudPage")).CloudPage }) },
+      { path: ROUTES.trash, lazy: async () => ({ Component: (await import("@/features/trash/TrashPage")).TrashPage }) },
       {
         path: ROUTES.settings,
         lazy: async () => ({ Component: (await import("@/features/settings/SettingsPage")).SettingsPage }),

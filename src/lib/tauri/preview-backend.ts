@@ -1,7 +1,11 @@
 import type { AppSettings } from "@/lib/bindings/AppSettings";
+import type { EmulatorInfo } from "@/lib/bindings/EmulatorInfo";
+import type { EmulatorProfileInfo } from "@/lib/bindings/EmulatorProfileInfo";
 import type { GameSummary } from "@/lib/bindings/GameSummary";
 import type { SettingsPatch } from "@/lib/bindings/SettingsPatch";
 import type { SnapshotSummary } from "@/lib/bindings/SnapshotSummary";
+import type { StoreAccountInfo } from "@/lib/bindings/StoreAccountInfo";
+import type { StoreId } from "@/lib/bindings/StoreId";
 import type { ArtworkSelection } from "@/lib/bindings/ArtworkSelection";
 import type { ClientSource } from "@/lib/bindings/ClientSource";
 import type { CloudStatus } from "@/lib/bindings/CloudStatus";
@@ -43,6 +47,39 @@ function applyPatch(current: AppSettings, patch: SettingsPatch): AppSettings {
 }
 
 let library: GameSummary[] = sampleLibrary();
+/** Games removed in the preview, kept so Settings can put them back. */
+let hiddenGames: GameSummary[] = [];
+/** Store cards of the preview: GOG Galaxy is "installed" so both GOG routes can be tried. */
+const storeAccounts = new Map<StoreId, StoreAccountInfo>();
+
+function storeCard(store: StoreId): StoreAccountInfo {
+  return (
+    storeAccounts.get(store) ?? {
+      store,
+      connection: "not_connected",
+      mode: null,
+      accountName: null,
+      lastSyncAt: null,
+      lastSyncCount: null,
+      lastError: null,
+      galaxyAvailable: store === "gog",
+    }
+  );
+}
+
+function connectPreviewStore(store: StoreId, mode: StoreAccountInfo["mode"]): StoreAccountInfo {
+  const card: StoreAccountInfo = {
+    ...storeCard(store),
+    connection: "connected",
+    mode,
+    accountName: mode === "galaxy" ? null : "PreviewPlayer",
+    lastSyncAt: new Date().toISOString(),
+    lastSyncCount: store === "epic" ? 214 : 37,
+    lastError: null,
+  };
+  storeAccounts.set(store, card);
+  return card;
+}
 let snapshots: SnapshotSummary[] = sampleSnapshots(null);
 let artworkKeySaved = false;
 let steamKeySaved = false;
@@ -53,6 +90,56 @@ let developers = new Map<number, { developer: string | null; releaseYear: number
 const selections = new Map<number, ArtworkSelection[]>();
 
 const DESKTOP_ONLY = "This needs the desktop app.";
+
+/** A few of the emulators the desktop app recognises (the full list comes from the backend). */
+const PREVIEW_SUPPORTED: EmulatorProfileInfo[] = [
+  { id: "ppsspp", name: "PPSSPP", systems: ["psp"] },
+  { id: "retroarch", name: "RetroArch", systems: ["nes", "snes", "n64", "gba", "nds", "ps1"] },
+  { id: "azahar", name: "Azahar", systems: ["n3ds"] },
+  { id: "shadps4", name: "shadPS4", systems: ["ps4"] },
+];
+
+/** The preview's emulators: PPSSPP with the folder holding the two sample PSP games. */
+let emulators: EmulatorInfo[] = [
+  {
+    id: 1,
+    profile: "ppsspp",
+    recognised: true,
+    name: "PPSSPP",
+    executablePath: "D:\\Emulation\\PPSSPP\\PPSSPPWindows64.exe",
+    available: true,
+    systems: ["psp"],
+    needsSystem: false,
+    folders: [{ id: 1, path: "D:\\Emulation\\PSP", system: null, available: true, gameCount: 2, extensions: [] }],
+    gameCount: 2,
+  },
+  // An emulator L8Play does not recognise, before its console was chosen.
+  {
+    id: 2,
+    profile: "custom",
+    recognised: false,
+    name: "Lichii",
+    executablePath: "D:\\Emulation\\Lichii\\lichii.exe",
+    available: true,
+    systems: [],
+    needsSystem: false,
+    folders: [],
+    gameCount: 0,
+  },
+];
+let nextEmulatorId = 3;
+const PREVIEW_EMULATOR_FALLBACK: EmulatorInfo = {
+  id: 0,
+  profile: "ppsspp",
+  recognised: true,
+  name: "PPSSPP",
+  executablePath: "",
+  available: true,
+  systems: ["psp"],
+  needsSystem: false,
+  folders: [],
+  gameCount: 0,
+};
 
 function findGame(gameId: number): GameSummary {
   const game = library.find((candidate) => candidate.id === gameId);
@@ -118,6 +205,95 @@ const handlers: Handlers = {
     library = library.map((game) => (game.id === gameId ? { ...game, favorite } : game));
     return findGame(gameId);
   },
+  remove_game: ({ gameId }) => {
+    const game = findGame(gameId);
+    library = library.filter((candidate) => candidate.id !== gameId);
+    const keep = game.platform !== "standalone" || snapshots.some((snapshot) => snapshot.gameId === gameId);
+    if (keep) hiddenGames = [...hiddenGames, { ...game, favorite: false }];
+    return keep ? "hidden" : "deleted";
+  },
+  list_hidden_games: () => hiddenGames,
+  get_store_accounts: () => (["epic", "gog"] as const).map(storeCard),
+  connect_store_account: ({ store }) => connectPreviewStore(store, "account"),
+  open_store_sign_in_page: () => null,
+  start_epic_sign_in: () => ({
+    userCode: "SGGCXTRM",
+    verificationUrl: "https://www.epicgames.com/activate?userCode=SGGCXTRM",
+  }),
+  open_epic_sign_in_page: () => null,
+  // The preview "confirms" at once; the desktop app waits for the user on Epic's page.
+  finish_epic_sign_in: () => connectPreviewStore("epic", "account"),
+  cancel_epic_sign_in: () => null,
+  connect_store_with_code: ({ store, pasted }) => {
+    if (pasted.trim().length < 16) throw new AppError("validation", "no code found in what was pasted");
+    return connectPreviewStore(store, "account");
+  },
+  connect_gog_galaxy: () => connectPreviewStore("gog", "galaxy"),
+  list_emulators: () => emulators,
+  list_supported_emulators: () => PREVIEW_SUPPORTED,
+  add_emulator: ({ executablePath }) => {
+    const existing = emulators.find((emulator) => emulator.executablePath === executablePath);
+    if (existing) return existing;
+    const added: EmulatorInfo = {
+      ...(emulators[0] ?? PREVIEW_EMULATOR_FALLBACK),
+      id: nextEmulatorId++,
+      executablePath,
+      folders: [],
+      gameCount: 0,
+    };
+    emulators = [...emulators, added];
+    return added;
+  },
+  list_game_systems: () => [
+    { id: "ps1", extensions: ["cue", "chd", "pbp", "m3u", "iso"] },
+    { id: "ps2", extensions: ["iso", "chd", "cso"] },
+    { id: "psp", extensions: ["iso", "cso", "chd", "pbp", "elf", "prx"] },
+    { id: "gba", extensions: ["gba"] },
+    { id: "nds", extensions: ["nds"] },
+    { id: "n3ds", extensions: ["3ds", "cci", "cxi", "3dsx"] },
+    { id: "switch", extensions: ["nsp", "xci", "nsz", "xcz", "nro", "nca", "nso", "nup", "nx"] },
+    { id: "switch2", extensions: ["nup", "nx", "nsp", "xci", "nsz", "xcz"] },
+    { id: "mega_drive", extensions: ["md", "gen", "smd"] },
+    { id: "xbox360", extensions: ["iso", "xex", "zar"] },
+    { id: "other", extensions: [] },
+  ],
+  set_emulator_system: ({ emulatorId, system }) => {
+    const emulator = emulators.find((candidate) => candidate.id === emulatorId);
+    if (!emulator) throw new AppError("not_found", `emulator ${emulatorId}`);
+    const updated = { ...emulator, systems: [system] };
+    emulators = emulators.map((candidate) => (candidate.id === emulatorId ? updated : candidate));
+    return updated;
+  },
+  remove_emulator: ({ emulatorId }) => {
+    emulators = emulators.filter((emulator) => emulator.id !== emulatorId);
+    return null;
+  },
+  add_emulator_folder: ({ emulatorId, folderPath, system, extensions }) => {
+    const emulator = emulators.find((candidate) => candidate.id === emulatorId);
+    if (!emulator) throw new AppError("not_found", `emulator ${emulatorId}`);
+    const folder = { id: nextEmulatorId++, path: folderPath, system, available: true, gameCount: 0, extensions };
+    const updated = { ...emulator, folders: [...emulator.folders, folder] };
+    emulators = emulators.map((candidate) => (candidate.id === emulatorId ? updated : candidate));
+    return { emulator: updated, found: 0, added: 0 };
+  },
+  remove_emulator_folder: ({ folderId }) => {
+    emulators = emulators.map((emulator) => {
+      const folders = emulator.folders.filter((folder) => folder.id !== folderId);
+      return { ...emulator, folders, gameCount: folders.reduce((sum, folder) => sum + folder.gameCount, 0) };
+    });
+    return null;
+  },
+  disconnect_store_account: ({ store }) => {
+    storeAccounts.delete(store);
+    return storeCard(store);
+  },
+  restore_game: ({ gameId }) => {
+    const game = hiddenGames.find((candidate) => candidate.id === gameId);
+    if (!game) throw new AppError("not_found", `game ${gameId}`);
+    hiddenGames = hiddenGames.filter((candidate) => candidate.id !== gameId);
+    library = [...library, game].sort((a, b) => a.title.localeCompare(b.title));
+    return game;
+  },
   add_standalone_game: () => {
     throw new AppError("validation", DESKTOP_ONLY);
   },
@@ -169,6 +345,7 @@ const handlers: Handlers = {
       title: game.title,
       platform: "standalone" as const,
       platformGameId: null,
+      system: null,
       installPath: game.folder,
       artwork: { cover: null, hero: null, logo: null, header: null, icon: null },
     })) as GameSummary[];

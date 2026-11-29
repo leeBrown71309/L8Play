@@ -1,0 +1,6 @@
+{
+  "Disconnect {storeName}?": "Déconnecter {storeName} ?",
+  "L8Play forgets this sign-in. The games already listed stay in your library, but new purchases are no longer added until you sign in again on {storeName}’s page.": "L8Play oublie cette connexion. Les jeux déjà listés restent dans votre bibliothèque, mais les nouveaux achats ne sont plus ajoutés tant que vous ne vous reconnectez pas sur la page de {storeName}.",
+  "L8Play stops reading your GOG library from GOG Galaxy. The games already listed stay in your library, but new purchases are no longer added.": "L8Play arrête de lire votre bibliothèque GOG depuis GOG Galaxy. Les jeux déjà listés restent dans votre bibliothèque, mais les nouveaux achats ne sont plus ajoutés.",
+  "Signed in as {account}": "Connecté en tant que {account}"
+}

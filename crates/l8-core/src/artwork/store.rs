@@ -130,6 +130,17 @@ impl<'db> ArtworkStore<'db> {
         Ok(())
     }
 
+    /// Deletes the cached images folder of a game whose row was deleted. SQLite may hand the same id
+    /// to a later game, which must not inherit stale files.
+    pub fn remove_game_folder(&self, game_id: i64) {
+        let folder = self.root.join(game_id.to_string());
+        if let Err(error) = std::fs::remove_dir_all(&folder)
+            && error.kind() != std::io::ErrorKind::NotFound
+        {
+            tracing::warn!(path = %folder.display(), %error, "could not delete a removed game's images");
+        }
+    }
+
     pub fn selections(&self, game_id: i64) -> CoreResult<Vec<ArtworkSelection>> {
         let connection = self.db.connection()?;
         let mut statement = connection.prepare(

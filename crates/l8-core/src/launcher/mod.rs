@@ -2,14 +2,16 @@
 //!
 //! Steam and Epic games go through their official launchers (URI schemes) and Xbox games through
 //! their package (the Windows shell), so their DRM, cloud sync and overlays keep working and no
-//! store credential is ever needed. GOG and standalone games start their executable directly.
+//! store credential is ever needed. GOG and standalone games start their executable directly, and
+//! emulated games start their emulator straight into the game.
 
 mod monitor;
 mod sessions;
 
+use std::ffi::OsString;
 use std::path::PathBuf;
 
-pub use monitor::ProcessMonitor;
+pub use monitor::{LaunchedProcess, ProcessMonitor};
 pub use sessions::{SessionChange, SessionTracker};
 
 use crate::error::{CoreError, CoreResult};
@@ -26,6 +28,9 @@ pub enum LaunchPlan {
     AppPackage(String),
     /// Start an executable with its folder as working directory.
     Executable { path: PathBuf, working_dir: PathBuf },
+    /// Start a program with arguments (an emulator opening one game). The game is then followed through
+    /// this process, not through its folder.
+    Process { path: PathBuf, args: Vec<OsString>, working_dir: PathBuf },
 }
 
 /// Builds the launch plan for a game, or explains why it cannot be launched.
@@ -58,7 +63,18 @@ pub fn plan_launch(target: &LaunchTarget) -> CoreResult<LaunchPlan> {
             }
             _ => plan_executable(target),
         },
+        // An owned GOG game that is not installed (listed from the account or GOG Galaxy) opens on its
+        // GOG Galaxy page, where it can be installed.
+        Platform::Gog if !target.installed && target.executable_path.is_none() => {
+            let product_id = target
+                .platform_game_id
+                .as_deref()
+                .filter(|id| !id.is_empty() && id.chars().all(|c| c.is_ascii_digit()))
+                .ok_or_else(|| CoreError::Validation("this GOG game has no valid product id".into()))?;
+            Ok(LaunchPlan::Uri(format!("goggalaxy://openGameView/{product_id}")))
+        }
         Platform::Gog | Platform::Standalone => plan_executable(target),
+        Platform::Emulated => crate::emulation::plan_emulated(target),
     }
 }
 
@@ -107,6 +123,7 @@ mod tests {
             installed,
             executable_path: None,
             install_path: None,
+            emulation: None,
         }
     }
 
@@ -125,6 +142,16 @@ mod tests {
     #[test]
     fn gog_games_start_their_executable() {
         assert!(plan_launch(&target(Platform::Gog, Some("2147483047"), true)).is_err(), "no executable configured");
+    }
+
+    #[test]
+    fn an_owned_gog_game_opens_its_galaxy_page() -> CoreResult<()> {
+        assert_eq!(
+            plan_launch(&target(Platform::Gog, Some("1207658924"), false))?,
+            LaunchPlan::Uri("goggalaxy://openGameView/1207658924".into())
+        );
+        assert!(plan_launch(&target(Platform::Gog, Some("12;calc"), false)).is_err());
+        Ok(())
     }
 
     #[test]
@@ -147,8 +174,8 @@ mod tests {
             assert!(plan_launch(&target(Platform::Steam, Some(bad), false)).is_err(), "{bad}");
         }
         assert!(plan_launch(&target(Platform::Steam, None, false)).is_err());
-        // Without an installation there is no executable to start for the other stores.
-        assert!(plan_launch(&target(Platform::Gog, Some("1"), false)).is_err());
+        // Without an installation a hand-added game has no executable to start (GOG opens Galaxy instead).
+        assert!(plan_launch(&target(Platform::Gog, None, false)).is_err());
         assert!(plan_launch(&target(Platform::Standalone, None, false)).is_err());
     }
 

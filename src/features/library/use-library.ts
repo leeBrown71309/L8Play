@@ -13,7 +13,10 @@ import {
   launchGame,
   linkArchivedGame,
   listGames,
+  listHiddenGames,
   openInstallFolder,
+  removeGame,
+  restoreGame,
   scanGameFolder,
   scanLibraries,
   setFavorite,
@@ -137,6 +140,31 @@ export function useAddStandaloneGame() {
   return useMutation({
     mutationFn: (executablePath: string) => addStandaloneGame(executablePath),
     onSuccess: (game) => useArtworkLoading.getState().markPending([game.id]),
+    onSettled: () => client.invalidateQueries({ queryKey: queryKeys.games }),
+  });
+}
+
+/** Takes a game out of the library; the backend says whether it was deleted or only hidden. */
+export function useRemoveGame() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (gameId: number) => removeGame(gameId),
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: queryKeys.games });
+      void client.invalidateQueries({ queryKey: queryKeys.saves });
+    },
+  });
+}
+
+/** Removed games that were kept, so they can be put back. */
+export function useHiddenGames() {
+  return useQuery({ queryKey: queryKeys.hiddenGames, queryFn: listHiddenGames });
+}
+
+export function useRestoreGame() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (gameId: number) => restoreGame(gameId),
     onSettled: () => client.invalidateQueries({ queryKey: queryKeys.games }),
   });
 }

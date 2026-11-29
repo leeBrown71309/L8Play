@@ -18,6 +18,9 @@ const MIGRATIONS_SLICE: &[M<'_>] = &[
     M::up(include_str!("../migrations/0003_xbox_and_gog.sql")),
     M::up(include_str!("../migrations/0004_snapshot_storage.sql")),
     M::up(include_str!("../migrations/0005_archived_games.sql")),
+    M::up(include_str!("../migrations/0006_store_accounts.sql")),
+    M::up(include_str!("../migrations/0007_emulators.sql")),
+    M::up(include_str!("../migrations/0008_emulator_consoles.sql")),
 ];
 const MIGRATIONS: Migrations<'_> = Migrations::from_slice(MIGRATIONS_SLICE);
 
@@ -113,7 +116,7 @@ mod tests {
         let db = Database::open_in_memory()?;
         assert_eq!(db.schema_version()?, MIGRATIONS_SLICE.len());
         let platforms: i64 = db.connection()?.query_row("SELECT COUNT(*) FROM platforms", [], |row| row.get(0))?;
-        assert_eq!(platforms, 5);
+        assert_eq!(platforms, 6);
         Ok(())
     }
 

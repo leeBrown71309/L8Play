@@ -1007,6 +1007,25 @@
     font: 500 11px/1 var(--l8-font-mono);
     color: var(--l8-ink-faint);
   }
+  /* Autocomplete: the matches sit under the field, in the flow, and scroll past a few rows. */
+  .l8-ac {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .l8-ac-list {
+    /* Short windows keep the dialog's buttons on screen. */
+    max-height: min(264px, 30vh);
+    overflow-y: auto;
+    padding: 6px;
+    border-radius: var(--l8-radius-md);
+    background: var(--l8-bg-300);
+  }
+  .l8-ac-empty {
+    padding: 10px 12px;
+    font: 400 13px/18px var(--l8-font-sans);
+    color: var(--l8-ink-muted);
+  }
   .l8-menu-div {
     height: 1px;
     margin: 6px 4px;
@@ -2516,6 +2535,19 @@
   .l8-caption button.is-close:hover {
     background: #c42b1c;
     color: #ffffff;
+  }
+  /* Development builds only (see CaptionBar). */
+  .l8-dev-badge {
+    align-self: center;
+    margin-right: auto;
+    margin-left: 12px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--l8-flare);
+    color: var(--l8-on-flare);
+    font: 700 11px/16px var(--l8-font-sans);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
 
   .l8-rail {

@@ -1,9 +1,13 @@
 use std::path::PathBuf;
 
-use l8_core::launcher::{LaunchPlan, plan_launch};
+use l8_core::artwork::store::ArtworkStore;
+use l8_core::emulation::EmulatorRepository;
+use l8_core::launcher::{LaunchPlan, LaunchedProcess, plan_launch};
 use l8_core::library::{
-    FolderScanReport, GameDetail, GameSummary, LibraryRepository, ScanReport, scan_libraries, sync_owned_steam_library,
+    FolderScanReport, GameDetail, GameRemoval, GameSummary, LibraryRepository, PlatformScan, ScanReport,
+    scan_libraries, sync_owned_steam_library,
 };
+use l8_core::platforms::Platform;
 use l8_core::platforms::epic::EpicProvider;
 use l8_core::platforms::gog::GogProvider;
 use l8_core::platforms::steam::SteamProvider;
@@ -23,20 +27,40 @@ use crate::events;
 use crate::saves_service;
 use crate::state::AppState;
 
-/// Reads the launchers' installed games (Steam, Epic, the Xbox app and GOG). A game the user already
-/// added by hand is moved to its launcher's platform. Purely local: no network.
+/// Reads the launchers' installed games (Steam, Epic, the Xbox app and GOG), then the emulators' game
+/// folders. A game the user already added by hand is moved to its launcher's platform. Purely local.
 fn run_local_scan(state: &AppState) -> CoreResult<ScanReport> {
     let _guard = state.scan_lock()?;
     let steam = SteamProvider;
     let epic = EpicProvider::from_environment();
     let xbox = XboxProvider::from_environment();
     let gog = GogProvider::from_environment();
-    scan_libraries(&state.db, &[&steam, &epic, &xbox, &gog])
+    let mut report = scan_libraries(&state.db, &[&steam, &epic, &xbox, &gog])?;
+    let emulators = EmulatorRepository::new(&state.db);
+    if emulators.has_emulators()? {
+        // Like a launcher: a failing emulator scan is reported, never fails the others.
+        let platform = Platform::Emulated;
+        match emulators.scan() {
+            Ok(scan) => {
+                report.added += scan.counts.added;
+                report.updated += scan.counts.updated;
+                report.uninstalled += scan.counts.uninstalled;
+                report.warnings.extend(scan.warnings);
+                report.platforms.push(PlatformScan { platform, found: Some(scan.found), error: None });
+                report.total = u32::try_from(LibraryRepository::new(&state.db).list()?.len()).unwrap_or(u32::MAX);
+            }
+            Err(error) => {
+                tracing::warn!(%error, "emulated games could not be scanned");
+                report.platforms.push(PlatformScan { platform, found: None, error: Some(error.to_string()) });
+            }
+        }
+    }
+    Ok(report)
 }
 
 /// The full scan (startup and the "Scan libraries" button): the local scan, then, when the setting is
-/// on, the Steam games the account owns but has not installed. That second step reads the public
-/// Steam profile, never fails the scan and never removes anything.
+/// on, the Steam games the account owns but has not installed, then the games of the connected store
+/// accounts. Those steps never fail the scan and never remove anything.
 pub fn run_scan(state: &AppState) -> CoreResult<ScanReport> {
     let mut report = run_local_scan(state)?;
     let enabled = SettingsRepository::new(&state.db).load().map(|settings| settings.show_owned_not_installed)?;
@@ -56,6 +80,11 @@ pub fn run_scan(state: &AppState) -> CoreResult<ScanReport> {
     report.owned_added = owned.added;
     report.added += owned.added;
     report.total += owned.added;
+    // Connected store accounts (Epic, GOG): never fails the scan, each outcome lands on its Settings card.
+    let stores = state.store_accounts().sync_all();
+    report.owned_added += stores.added;
+    report.added += stores.added;
+    report.total += stores.added;
     Ok(report)
 }
 
@@ -131,7 +160,9 @@ pub async fn get_owned_library_status(state: State<'_, AppState>) -> CommandResu
 
 #[tauri::command]
 pub async fn list_games(state: State<'_, AppState>) -> CommandResult<Vec<GameSummary>> {
-    Ok(LibraryRepository::new(&state.db).list()?)
+    // "Show games I own but haven't installed" decides whether owned-only games are in the app at all.
+    let owned = SettingsRepository::new(&state.db).load()?.show_owned_not_installed;
+    Ok(LibraryRepository::new(&state.db).list_visible(owned)?)
 }
 
 #[tauri::command]
@@ -174,6 +205,38 @@ pub async fn set_favorite(
     Ok(game)
 }
 
+/// Takes a game out of the library (see [`LibraryRepository::remove_game`]). Refused while the game runs,
+/// and under the snapshot lock so no snapshot of it can start halfway through.
+#[tauri::command]
+pub async fn remove_game(app: AppHandle, game_id: i64) -> CommandResult<GameRemoval> {
+    let removal = blocking(&app, move |state| {
+        state.ensure_not_running(game_id)?;
+        let _guard = state.snapshot_lock()?;
+        let removal = LibraryRepository::new(&state.db).remove_game(game_id)?;
+        if removal == GameRemoval::Deleted {
+            ArtworkStore::new(&state.db, state.artwork_root()).remove_game_folder(game_id);
+        }
+        Ok(removal)
+    })
+    .await?;
+    events::library_changed(&app);
+    Ok(removal)
+}
+
+/// Removed games that were kept (hidden), for Settings › Game libraries.
+#[tauri::command]
+pub async fn list_hidden_games(state: State<'_, AppState>) -> CommandResult<Vec<GameSummary>> {
+    Ok(LibraryRepository::new(&state.db).hidden_games()?)
+}
+
+/// Puts a removed game back in the library.
+#[tauri::command]
+pub async fn restore_game(app: AppHandle, state: State<'_, AppState>, game_id: i64) -> CommandResult<GameSummary> {
+    let game = LibraryRepository::new(&state.db).restore_game(game_id)?;
+    events::library_changed(&app);
+    Ok(game)
+}
+
 #[tauri::command]
 pub async fn add_standalone_game(
     app: AppHandle,
@@ -209,6 +272,7 @@ pub async fn launch_game(app: AppHandle, state: State<'_, AppState>, game_id: i6
         pre_launch_snapshot(&app, game_id).await;
     }
     let plan = plan_launch(&target)?;
+    let mut process = None;
     match &plan {
         LaunchPlan::Uri(uri) => app
             .opener()
@@ -239,8 +303,18 @@ pub async fn launch_game(app: AppHandle, state: State<'_, AppState>, game_id: i6
                 }
             }
         }
+        LaunchPlan::Process { path, args, working_dir } => {
+            let child =
+                std::process::Command::new(path).args(args).current_dir(working_dir).spawn().map_err(|error| {
+                    CommandError::new(CommandErrorCode::Launch, format!("could not start {}: {error}", path.display()))
+                })?;
+            // The emulator is followed by this process: its folder runs every game it emulates.
+            process = Some(LaunchedProcess { game_id, pid: child.id(), executable: path.clone() });
+        }
     }
-    if target.installed {
+    if let Some(process) = process {
+        state.tracker()?.note_process(process);
+    } else if target.installed {
         state.tracker()?.note_launch(game_id);
     }
     tracing::info!(game_id, installed = target.installed, ?plan, "game launch requested");

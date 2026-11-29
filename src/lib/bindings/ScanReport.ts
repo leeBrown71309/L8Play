@@ -8,6 +8,6 @@ export type ScanReport = { added: number, updated: number, uninstalled: number, 
  */
 ownedLibrary: OwnedLibraryStatus, 
 /**
- * Owned, not installed Steam games added to the library by that lookup.
+ * Owned, not installed games added by that pass (Steam, then the connected Epic and GOG accounts).
  */
 ownedAdded: number, };

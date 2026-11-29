@@ -6,13 +6,13 @@
 mod artwork;
 mod exe_scan;
 mod model;
-mod paths;
+pub(crate) mod paths;
 mod repository;
 mod scan;
 mod slug;
 
 pub use artwork::ArtworkUrls;
 pub use exe_scan::{ExecutableChoice, FolderScanReport, GameFolderCandidate, scan_game_folder};
-pub use model::{GameDetail, GameSummary, LaunchTarget, PlatformScan, ScanReport, WatchedGame};
-pub use repository::{AddedGame, LibraryRepository, MetadataPatch};
+pub use model::{GameDetail, GameRemoval, GameSummary, LaunchTarget, PlatformScan, ScanReport, WatchedGame};
+pub use repository::{AddedGame, LibraryRepository, MergeCounts, MetadataPatch};
 pub use scan::{OwnedSync, scan_libraries, sync_owned_steam_library};

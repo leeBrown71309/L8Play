@@ -25,6 +25,7 @@ interface GameHeroProps {
   protection: { local: boolean; cloud: boolean };
   canSnapshot: boolean;
   onCreateSnapshot: () => void;
+  onRemove: () => void;
   tabs: ReactNode;
 }
 
@@ -53,7 +54,15 @@ function HeroIdentity({ game }: { game: GameSummary }) {
  * Immersive game hero (design system GameHero): hero art under a maroon scrim, the game's icon,
  * logo or title, a meta row, the Play row and the protection indicator. Same size on every tab.
  */
-export function GameHero({ game, running, protection, canSnapshot, onCreateSnapshot, tabs }: GameHeroProps) {
+export function GameHero({
+  game,
+  running,
+  protection,
+  canSnapshot,
+  onCreateSnapshot,
+  onRemove,
+  tabs,
+}: GameHeroProps) {
   const { t, i18n } = useLingui();
   const actions = useGameActions();
   const hasHero = Boolean(game.artwork.hero ?? game.artwork.header);
@@ -82,7 +91,7 @@ export function GameHero({ game, running, protection, canSnapshot, onCreateSnaps
             <HeroIdentity game={game} />
           </div>
           <div className="l8-hero-meta">
-            <PlatformTag platform={game.platform} tone="stage" />
+            <PlatformTag platform={game.platform} system={game.system} tone="stage" />
             <span>
               {game.archived ? (
                 <>
@@ -165,6 +174,7 @@ export function GameHero({ game, running, protection, canSnapshot, onCreateSnaps
               onClick={() => actions.openFolder(game)}
             />
           ) : null}
+          <IconButton icon="trash" label={t`Remove from library`} variant="stage" size="lg" onClick={onRemove} />
           <div className="l8-hero-prot">
             <Protection local={protection.local} cloud={protection.cloud} tone="stage" showLabel />
           </div>

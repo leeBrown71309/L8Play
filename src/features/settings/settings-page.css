@@ -135,6 +135,9 @@
   .st-path .l8-field {
     flex: 1;
   }
+  .st-grp > .st-path-hint {
+    margin-top: 6px;
+  }
   .st-card {
     padding: 16px 18px;
     border-radius: var(--l8-radius-md);
@@ -230,6 +233,85 @@
     display: flex;
     align-items: center;
     gap: 10px;
+  }
+  /* Pages outside Settings that reuse its cards (Emulation, Trash): nothing sits beside them, so the cards
+     take the page's whole width. */
+  .st-page {
+    width: 100%;
+  }
+  /* Emulator cards: the folders list under the description, the actions on the first line. */
+  .st-emu {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  .st-emu-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+  }
+  .st-emu-head .grow {
+    flex: 1;
+  }
+  .st-emu-head .controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .st-emu-path {
+    font-family: var(--l8-font-mono);
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .st-emu-folders {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    /* Lined up with the text, past the 44px mark and its 16px gap. */
+    margin: 12px 0 0 60px;
+    padding: 0;
+    list-style: none;
+  }
+  .st-emu-folder {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 4px 4px 4px 12px;
+    border-radius: var(--l8-radius-sm);
+    background: var(--l8-bg-300);
+    font: 400 12.5px/18px var(--l8-font-sans);
+    color: var(--l8-ink-muted);
+  }
+  .st-emu-folder .st-emu-path {
+    flex: 1;
+    min-width: 0;
+    color: var(--l8-ink);
+  }
+  .st-emu-sys {
+    flex: none;
+    padding: 2px 7px;
+    border-radius: var(--l8-radius-pill);
+    background: var(--l8-bg-200);
+    font: 600 10.5px/14px var(--l8-font-sans);
+    letter-spacing: 0.06em;
+    color: var(--l8-ink);
+  }
+  .st-emu-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--l8-link);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .st-emu-count {
+    flex: none;
+    white-space: nowrap;
   }
   .st-store-foot {
     margin: 2px 0 0;

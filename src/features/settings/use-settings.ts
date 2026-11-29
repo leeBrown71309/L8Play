@@ -35,7 +35,11 @@ export function useUpdateSettings() {
       client.setQueryData(queryKeys.settings, context.previous);
       await applyVisibleEffects(context.previous);
     },
-    onSuccess: (saved) => client.setQueryData(queryKeys.settings, saved),
+    onSuccess: (saved, patch) => {
+      client.setQueryData(queryKeys.settings, saved);
+      // This setting decides which games the library lists at all.
+      if (patch.showOwnedNotInstalled !== undefined) void client.invalidateQueries({ queryKey: queryKeys.games });
+    },
   });
 }
 

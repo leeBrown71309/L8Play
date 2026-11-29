@@ -8,13 +8,15 @@ use rusqlite::{Connection, OptionalExtension, Row, params};
 use crate::artwork::active_art_by_game;
 use crate::clock::{now_rfc3339, seconds_between};
 use crate::db::Database;
+use crate::emulation::{EmulatorLaunch, GameSystem};
 use crate::error::{CoreError, CoreResult};
 use crate::library::paths::{dunce_canonicalize, path_key};
 use crate::library::slug::{slugify, sort_title};
-use crate::library::{ArtworkUrls, GameDetail, GameSummary, LaunchTarget, WatchedGame};
+use crate::library::{ArtworkUrls, GameDetail, GameRemoval, GameSummary, LaunchTarget, WatchedGame};
 use crate::platforms::steam_owned::OwnedGame;
 use crate::platforms::{Discovery, Platform};
 use crate::saves::normalize_path;
+use crate::stores::OwnedTitle;
 
 /// Counts produced by merging one platform's discovery.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -27,8 +29,9 @@ pub struct MergeCounts {
 /// Summary columns, in the order [`summary_from_row`] reads them.
 const SUMMARY_SELECT: &str = "
     SELECT g.id, g.title, g.platform_id, g.platform_game_id, g.is_favorite, g.last_played_at,
-           g.playtime_seconds, i.size_bytes, i.install_path, COALESCE(i.is_installed, 0), g.is_archived
+           g.playtime_seconds, i.size_bytes, i.install_path, COALESCE(i.is_installed, 0), g.is_archived, eg.system
     FROM games g
+    LEFT JOIN emulated_games eg ON eg.game_id = g.id
     LEFT JOIN installations i ON i.id = (
         SELECT id FROM installations WHERE game_id = g.id ORDER BY is_installed DESC, detected_at DESC LIMIT 1
     )";
@@ -143,33 +146,52 @@ impl<'db> LibraryRepository<'db> {
     /// as "not installed"). Existing games are never removed or renamed; a game with no recorded
     /// playtime takes the account's. Returns how many games were created.
     pub fn merge_owned_steam(&self, owned: &[OwnedGame]) -> CoreResult<u32> {
+        self.merge_owned_rows(
+            Platform::Steam,
+            owned.iter().map(|game| (game.app_id.as_str(), game.title.as_str(), game.playtime_seconds)),
+        )
+    }
+
+    /// Adds the games a store account owns (Epic, GOG) the same way as the owned Steam games.
+    pub fn merge_owned(&self, platform: Platform, owned: &[OwnedTitle]) -> CoreResult<u32> {
+        self.merge_owned_rows(
+            platform,
+            owned.iter().map(|game| (game.platform_game_id.as_str(), game.title.as_str(), None)),
+        )
+    }
+
+    fn merge_owned_rows<'a>(
+        &self,
+        platform: Platform,
+        owned: impl Iterator<Item = (&'a str, &'a str, Option<i64>)>,
+    ) -> CoreResult<u32> {
         let mut connection = self.db.connection()?;
         let tx = connection.transaction()?;
         let now = now_rfc3339();
-        let platform = Platform::Steam.as_db_id();
+        let platform = platform.as_db_id();
         let mut added = 0;
-        for game in owned {
+        for (platform_game_id, title, playtime_seconds) in owned {
             let existing: Option<i64> = tx
                 .query_row(
                     "SELECT id FROM games WHERE platform_id = ?1 AND platform_game_id = ?2",
-                    params![platform, game.app_id],
+                    params![platform, platform_game_id],
                     |row| row.get(0),
                 )
                 .optional()?;
             let game_id = match existing {
                 Some(id) => id,
                 None => {
-                    let slug = unique_slug(&tx, &game.title)?;
+                    let slug = unique_slug(&tx, title)?;
                     tx.execute(
                         "INSERT INTO games (platform_id, platform_game_id, title, sort_title, slug, added_at, updated_at)
                          VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?6)",
-                        params![platform, game.app_id, game.title, sort_title(&game.title), slug, now],
+                        params![platform, platform_game_id, title, sort_title(title), slug, now],
                     )?;
                     added += 1;
                     tx.last_insert_rowid()
                 }
             };
-            if let Some(seconds) = game.playtime_seconds {
+            if let Some(seconds) = playtime_seconds {
                 tx.execute(
                     "UPDATE games SET playtime_seconds = ?2 WHERE id = ?1 AND playtime_seconds = 0",
                     params![game_id, seconds],
@@ -178,6 +200,18 @@ impl<'db> LibraryRepository<'db> {
         }
         tx.commit()?;
         Ok(added)
+    }
+
+    /// Titles of a platform's games by platform id (an Epic sync only looks up games it does not know).
+    pub fn titles_by_platform_id(&self, platform: Platform) -> CoreResult<std::collections::BTreeMap<String, String>> {
+        let connection = self.db.connection()?;
+        let mut statement = connection.prepare(
+            "SELECT platform_game_id, title FROM games WHERE platform_id = ?1 AND platform_game_id IS NOT NULL",
+        )?;
+        let titles = statement
+            .query_map([platform.as_db_id()], |row| Ok((row.get(0)?, row.get(1)?)))?
+            .collect::<Result<_, _>>()?;
+        Ok(titles)
     }
 
     /// Adds a game by its executable. Re-adding the same executable returns the existing game.
@@ -225,7 +259,8 @@ impl<'db> LibraryRepository<'db> {
             )
             .optional()?;
         if let Some(game_id) = existing {
-            let game = self.summary(game_id)?.ok_or_else(|| CoreError::NotFound(format!("game {game_id}")))?;
+            // Adding a removed (hidden) game again is the way back: it reappears with its history.
+            let game = self.restore_game(game_id)?;
             return Ok(AddedGame { game, created: false });
         }
 
@@ -269,7 +304,8 @@ impl<'db> LibraryRepository<'db> {
             })
             .optional()?;
         if let Some(game_id) = existing {
-            let game = self.summary(game_id)?.ok_or_else(|| CoreError::NotFound(format!("game {game_id}")))?;
+            // Importing saves for a removed game shows it again: its snapshots would be unreachable otherwise.
+            let game = self.restore_game(game_id)?;
             return Ok(AddedGame { game, created: false });
         }
         let game_id = {
@@ -350,10 +386,77 @@ impl<'db> LibraryRepository<'db> {
         self.summary(target_id)?.ok_or_else(|| CoreError::NotFound(format!("game {target_id}")))
     }
 
+    /// Takes a game out of the library.
+    ///
+    /// A game added by hand that has no snapshot is deleted outright: nothing would be lost. Any other
+    /// game is only hidden. A launcher's game would come back with the next scan if its row were
+    /// deleted, and snapshots are the user's saves, which removing a game must never destroy.
+    pub fn remove_game(&self, game_id: i64) -> CoreResult<GameRemoval> {
+        let mut connection = self.db.connection()?;
+        let tx = connection.transaction()?;
+        let platform: Option<String> =
+            tx.query_row("SELECT platform_id FROM games WHERE id = ?1", [game_id], |row| row.get(0)).optional()?;
+        let platform = platform.ok_or_else(|| CoreError::NotFound(format!("game {game_id}")))?;
+        // Every snapshot row counts, even one marked deleted: it still points at the game.
+        let has_snapshots: bool = tx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM snapshots WHERE game_id = ?1)
+                 OR EXISTS(SELECT 1 FROM sync_conflicts WHERE game_id = ?1)",
+            [game_id],
+            |row| row.get(0),
+        )?;
+        let outcome = if platform == Platform::Standalone.as_db_id() && !has_snapshots {
+            // Installations, artwork rows, lookups, sessions and save locations cascade.
+            tx.execute("DELETE FROM games WHERE id = ?1", [game_id])?;
+            GameRemoval::Deleted
+        } else {
+            tx.execute(
+                "UPDATE games SET is_hidden = 1, is_favorite = 0, updated_at = ?2 WHERE id = ?1",
+                params![game_id, now_rfc3339()],
+            )?;
+            GameRemoval::Hidden
+        };
+        tx.commit()?;
+        tracing::info!(game_id, ?outcome, "game removed from the library");
+        Ok(outcome)
+    }
+
+    /// Games the user removed but that were kept (hidden), for the list that can put them back.
+    pub fn hidden_games(&self) -> CoreResult<Vec<GameSummary>> {
+        self.list_where("g.is_hidden = 1")
+    }
+
+    /// Puts a removed game back in the library.
+    pub fn restore_game(&self, game_id: i64) -> CoreResult<GameSummary> {
+        let changed = self.db.connection()?.execute(
+            "UPDATE games SET is_hidden = 0, updated_at = ?2 WHERE id = ?1",
+            params![game_id, now_rfc3339()],
+        )?;
+        if changed == 0 {
+            return Err(CoreError::NotFound(format!("game {game_id}")));
+        }
+        self.summary(game_id)?.ok_or_else(|| CoreError::NotFound(format!("game {game_id}")))
+    }
+
     pub fn list(&self) -> CoreResult<Vec<GameSummary>> {
+        self.list_where("g.is_hidden = 0")
+    }
+
+    /// The games the library shows. Without `owned_not_installed`, a game that is only owned (listed from a
+    /// store account, never installed on this PC) is left out; installed, uninstalled, saves-only and
+    /// emulated games always show.
+    pub fn list_visible(&self, owned_not_installed: bool) -> CoreResult<Vec<GameSummary>> {
+        if owned_not_installed {
+            return self.list();
+        }
+        self.list_where(
+            "g.is_hidden = 0 AND (g.is_archived = 1 OR EXISTS (SELECT 1 FROM installations x WHERE x.game_id = g.id))",
+        )
+    }
+
+    /// Summaries matching a fixed SQL condition (never user input), sorted by title, with local artwork.
+    fn list_where(&self, condition: &'static str) -> CoreResult<Vec<GameSummary>> {
         let connection = self.db.connection()?;
-        let mut statement =
-            connection.prepare(&format!("{SUMMARY_SELECT} WHERE g.is_hidden = 0 ORDER BY g.sort_title"))?;
+        let mut statement = connection.prepare(&format!("{SUMMARY_SELECT} WHERE {condition} ORDER BY g.sort_title"))?;
         let mut games = statement.query_map([], summary_from_row)?.collect::<Result<Vec<_>, _>>()?;
         let local = active_art_by_game(&connection)?;
         for game in &mut games {
@@ -434,34 +537,51 @@ impl<'db> LibraryRepository<'db> {
         let connection = self.db.connection()?;
         connection
             .query_row(
-                "SELECT g.platform_id, g.platform_game_id, COALESCE(i.is_installed, 0), i.executable_path, i.install_path
+                "SELECT g.platform_id, g.platform_game_id, COALESCE(i.is_installed, 0), i.executable_path, i.install_path,
+                        eg.game_id IS NOT NULL, e.profile, e.executable_path, eg.system
                  FROM games g
                  LEFT JOIN installations i ON i.id = (
                      SELECT id FROM installations WHERE game_id = g.id ORDER BY is_installed DESC, detected_at DESC LIMIT 1)
+                 LEFT JOIN emulated_games eg ON eg.game_id = g.id
+                 LEFT JOIN emulators e ON e.id = eg.emulator_id
                  WHERE g.id = ?1",
                 [game_id],
                 |row| {
                     let platform: String = row.get(0)?;
-                    Ok((platform, row.get::<_, Option<String>>(1)?, row.get::<_, bool>(2)?, row.get::<_, Option<String>>(3)?, row.get::<_, Option<String>>(4)?))
+                    let emulation = if row.get::<_, bool>(5)? {
+                        let emulator = match (row.get::<_, Option<String>>(6)?, row.get::<_, Option<String>>(7)?) {
+                            (Some(profile), Some(executable)) => Some((profile, PathBuf::from(executable))),
+                            _ => None,
+                        };
+                        let system = row.get::<_, Option<String>>(8)?.as_deref().and_then(GameSystem::from_db_id);
+                        Some(EmulatorLaunch { emulator, system })
+                    } else {
+                        None
+                    };
+                    Ok(LaunchTarget {
+                        game_id,
+                        platform: Platform::from_db_id(&platform).unwrap_or(Platform::Standalone),
+                        platform_game_id: row.get(1)?,
+                        installed: row.get(2)?,
+                        executable_path: row.get::<_, Option<String>>(3)?.map(PathBuf::from),
+                        install_path: row.get::<_, Option<String>>(4)?.map(PathBuf::from),
+                        emulation,
+                    })
                 },
             )
             .optional()?
-            .map(|(platform, platform_game_id, installed, executable, install)| LaunchTarget {
-                game_id,
-                platform: Platform::from_db_id(&platform).unwrap_or(Platform::Standalone),
-                platform_game_id,
-                installed,
-                executable_path: executable.map(PathBuf::from),
-                install_path: install.map(PathBuf::from),
-            })
             .ok_or_else(|| CoreError::NotFound(format!("game {game_id}")))
     }
 
     /// Installed games and their folders, for the process monitor.
     pub fn watched_games(&self) -> CoreResult<Vec<WatchedGame>> {
         let connection = self.db.connection()?;
-        let mut statement =
-            connection.prepare("SELECT game_id, install_path FROM installations WHERE is_installed = 1")?;
+        // A removed game is no longer followed: no session, playtime or automatic snapshot. An emulated game
+        // is followed by the emulator process L8Play started instead: its folder holds files, not programs.
+        let mut statement = connection.prepare(
+            "SELECT i.game_id, i.install_path FROM installations i JOIN games g ON g.id = i.game_id
+             WHERE i.is_installed = 1 AND g.is_hidden = 0 AND g.platform_id <> 'emulated'",
+        )?;
         let games = statement
             .query_map([], |row| {
                 Ok(WatchedGame { game_id: row.get(0)?, install_path: PathBuf::from(row.get::<_, String>(1)?) })
@@ -525,6 +645,7 @@ fn summary_from_row(row: &Row<'_>) -> rusqlite::Result<GameSummary> {
         install_path: row.get(8)?,
         installed: row.get(9)?,
         archived: row.get(10)?,
+        system: row.get::<_, Option<String>>(11)?.as_deref().and_then(GameSystem::from_db_id),
     })
 }
 
@@ -561,7 +682,7 @@ fn library_root_kind(platform: Platform) -> &'static str {
     match platform {
         Platform::Steam => "steam_library",
         Platform::Epic => "epic_manifests",
-        Platform::Xbox | Platform::Gog | Platform::Standalone => "scan_folder",
+        Platform::Xbox | Platform::Gog | Platform::Standalone | Platform::Emulated => "scan_folder",
     }
 }
 
@@ -573,6 +694,7 @@ fn installation_source(platform: Platform) -> &'static str {
         Platform::Xbox => "xbox_manifest",
         Platform::Gog => "gog_registry",
         Platform::Standalone => "manual",
+        Platform::Emulated => "emulator_folder",
     }
 }
 
@@ -910,6 +1032,18 @@ mod tests {
     }
 
     #[test]
+    fn owned_only_games_can_be_left_out_of_the_library() -> CoreResult<()> {
+        let db = Database::open_in_memory()?;
+        let repo = LibraryRepository::new(&db);
+        repo.merge_discovery(Platform::Steam, &discovery(vec![steam_game("1", "Installed")]))?;
+        repo.merge_owned_steam(&[owned("2", "Owned only", None)])?;
+        assert_eq!(repo.list_visible(true)?.len(), 2);
+        let shown: Vec<String> = repo.list_visible(false)?.into_iter().map(|game| game.title).collect();
+        assert_eq!(shown, ["Installed"]);
+        Ok(())
+    }
+
+    #[test]
     fn sessions_add_playtime() -> CoreResult<()> {
         let db = Database::open_in_memory()?;
         let repo = LibraryRepository::new(&db);
@@ -935,6 +1069,71 @@ mod tests {
         let game_id = repo.list()?[0].id;
         assert!(repo.set_favorite(game_id, true)?.favorite);
         assert!(matches!(repo.set_favorite(9_999, true), Err(CoreError::NotFound(_))));
+        Ok(())
+    }
+
+    #[test]
+    fn a_hand_added_game_without_snapshots_is_deleted() -> Result<(), Box<dyn std::error::Error>> {
+        let dir = tempfile::tempdir()?;
+        let exe = dir.path().join("wrong_pick.exe");
+        std::fs::write(&exe, b"MZ")?;
+        let db = Database::open_in_memory()?;
+        let repo = LibraryRepository::new(&db);
+        let game = repo.add_standalone(&exe, None)?;
+
+        assert_eq!(repo.remove_game(game.id)?, GameRemoval::Deleted);
+        assert!(repo.summary(game.id)?.is_none());
+        assert!(repo.list()?.is_empty() && repo.hidden_games()?.is_empty());
+        assert!(matches!(repo.remove_game(game.id), Err(CoreError::NotFound(_))));
+        Ok(())
+    }
+
+    #[test]
+    fn a_launcher_game_is_hidden_and_stays_hidden_through_scans() -> CoreResult<()> {
+        let db = Database::open_in_memory()?;
+        let repo = LibraryRepository::new(&db);
+        repo.merge_discovery(Platform::Steam, &discovery(vec![steam_game("814380", "Sekiro")]))?;
+        let game_id = repo.list()?[0].id;
+        repo.set_favorite(game_id, true)?;
+
+        assert_eq!(repo.remove_game(game_id)?, GameRemoval::Hidden);
+        repo.merge_discovery(Platform::Steam, &discovery(vec![steam_game("814380", "Sekiro")]))?;
+        repo.merge_owned_steam(&[owned("814380", "Sekiro", None)])?;
+        assert!(repo.list()?.is_empty(), "a scan must not bring a removed game back");
+        assert!(repo.watched_games()?.is_empty(), "a removed game is not followed");
+        assert_eq!(repo.hidden_games()?.len(), 1);
+
+        let restored = repo.restore_game(game_id)?;
+        assert!(!restored.favorite, "removal clears the favorite");
+        assert_eq!(repo.list()?.len(), 1);
+        assert!(repo.hidden_games()?.is_empty());
+        Ok(())
+    }
+
+    #[test]
+    fn a_hand_added_game_with_snapshots_is_only_hidden() -> Result<(), Box<dyn std::error::Error>> {
+        let dir = tempfile::tempdir()?;
+        let exe = dir.path().join("kept.exe");
+        std::fs::write(&exe, b"MZ")?;
+        let db = Database::open_in_memory()?;
+        let repo = LibraryRepository::new(&db);
+        let game = repo.add_standalone(&exe, None)?;
+        let connection = db.connection()?;
+        connection.execute("INSERT INTO devices (id, name, is_current) VALUES ('d1', 'PC', 1)", [])?;
+        connection.execute(
+            "INSERT INTO snapshots (id, game_id, name, kind, status, device_id, archive_size, archive_sha256,
+                                    total_files, total_bytes, created_at)
+             VALUES ('s1', ?1, 'Before boss', 'manual', 'ready', 'd1', 1, 'x', 1, 1, '2026-11-26T10:00:00Z')",
+            [game.id],
+        )?;
+        drop(connection);
+
+        assert_eq!(repo.remove_game(game.id)?, GameRemoval::Hidden);
+        assert!(repo.list()?.is_empty());
+        // Adding the same executable again is the way back.
+        let again = repo.add_standalone(&exe, None)?;
+        assert_eq!(again.id, game.id);
+        assert_eq!(repo.list()?.len(), 1);
         Ok(())
     }
 

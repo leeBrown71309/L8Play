@@ -12,6 +12,7 @@ mod logging;
 mod saves_service;
 mod shell;
 mod state;
+mod store_login;
 
 use l8_core::saves::{LudusaviCli, sidecar_path};
 use l8_core::settings::SettingsRepository;
@@ -78,6 +79,27 @@ pub fn run() {
             commands::library::list_games,
             commands::library::get_game,
             commands::library::set_favorite,
+            commands::library::remove_game,
+            commands::library::list_hidden_games,
+            commands::library::restore_game,
+            commands::stores::get_store_accounts,
+            commands::stores::connect_store_account,
+            commands::stores::open_store_sign_in_page,
+            commands::stores::connect_store_with_code,
+            commands::stores::start_epic_sign_in,
+            commands::stores::open_epic_sign_in_page,
+            commands::stores::finish_epic_sign_in,
+            commands::stores::cancel_epic_sign_in,
+            commands::stores::connect_gog_galaxy,
+            commands::stores::disconnect_store_account,
+            commands::emulators::list_emulators,
+            commands::emulators::list_supported_emulators,
+            commands::emulators::list_game_systems,
+            commands::emulators::set_emulator_system,
+            commands::emulators::add_emulator,
+            commands::emulators::remove_emulator,
+            commands::emulators::add_emulator_folder,
+            commands::emulators::remove_emulator_folder,
             commands::library::get_link_candidates,
             commands::library::link_archived_game,
             commands::library::add_standalone_game,

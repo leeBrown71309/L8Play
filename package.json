@@ -1,7 +1,7 @@
 {
   "name": "l8-play",
   "private": true,
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "L8Play — a free Windows gaming hub: game launcher, save snapshots and Google Drive backup.",
   "type": "module",
   "scripts": {
@@ -14,6 +14,7 @@
     "tokens": "bun scripts/generate-tokens.ts",
     "i18n:extract": "lingui extract --clean && bun scripts/apply-translations.ts fr",
     "tauri": "tauri",
+    "tauri:dev": "tauri dev --config src-tauri/tauri.dev.conf.json",
     "check": "bun run typecheck && bun run lint && bun run test",
     "format": "prettier --write src scripts",
     "format:check": "prettier --check src scripts",

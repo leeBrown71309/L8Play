@@ -17,6 +17,7 @@ function game(id: number, title: string, patch: Partial<GameSummary> = {}): Game
     sizeBytes: null,
     installPath: null,
     artwork: { cover: null, hero: null, logo: null, header: null, icon: null },
+    system: null,
     ...patch,
   };
 }

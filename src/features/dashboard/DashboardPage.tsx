@@ -40,8 +40,10 @@ function WelcomeCard() {
   const scan = useScanFlow();
   const addGame = useAddGameFlow();
   return (
-    <section className="l8-herocard h-[262px] min-h-0">
-      <div className="l8-herocard-body max-w-[480px]">
+    // At least the dashboard hero's height, but free to grow: on a narrow window (or in French) the text
+    // wraps on more lines and a fixed height cut the buttons off.
+    <section className="l8-herocard min-h-[262px]">
+      <div className="l8-herocard-body max-w-[520px]">
         <div className="l8-herocard-chips">
           <span className="l8-herocard-chip">
             <DsIcon name="shieldCheck" size={14} />

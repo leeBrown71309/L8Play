@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 
-import { usePlatformNames, PlatformIcon } from "@/components/game/PlatformTag";
+import { PlatformIcon, useGamePlatformName } from "@/components/game/PlatformTag";
 import { Button } from "@/components/ui/button";
 import { primaryAction } from "@/features/library/game-availability";
 import { useGameProtection } from "@/features/library/use-game-protection";
@@ -19,7 +19,7 @@ interface GameInfoProps {
 /** Title, one line of facts, how well the saves are protected, and the call to action. */
 export function GameInfo({ game, onPlay, showAction = true }: GameInfoProps) {
   const { t, i18n } = useLingui();
-  const names = usePlatformNames();
+  const platformName = useGamePlatformName();
   const detail = useGame(game.id).data;
   const running = useRunningGames().has(game.id);
   const protection = useGameProtection();
@@ -52,7 +52,7 @@ export function GameInfo({ game, onPlay, showAction = true }: GameInfoProps) {
       <div className="cs-meta">
         <span className="cs-meta-platform">
           <PlatformIcon platform={game.platform} size={22} />
-          {names[game.platform] ?? game.platform}
+          {platformName(game)}
         </span>
         {detail?.developer ? <span>{t`By ${detail.developer}`}</span> : null}
         <span>{played}</span>

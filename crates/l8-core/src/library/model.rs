@@ -5,6 +5,7 @@ use std::path::PathBuf;
 use serde::Serialize;
 use ts_rs::TS;
 
+use crate::emulation::{EmulatorLaunch, GameSystem};
 use crate::library::ArtworkUrls;
 use crate::platforms::Platform;
 use crate::platforms::steam_owned::OwnedLibraryStatus;
@@ -30,6 +31,20 @@ pub struct GameSummary {
     pub size_bytes: Option<i64>,
     pub install_path: Option<String>,
     pub artwork: ArtworkUrls,
+    /// The console of an emulated game.
+    pub system: Option<GameSystem>,
+}
+
+/// What removing a game from the library did.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum GameRemoval {
+    /// A game added by hand, with no snapshot: its row is gone for good (re-adding it starts fresh).
+    Deleted,
+    /// A launcher's game, or one with snapshots: it is hidden, so scans never bring it back and its
+    /// saves stay safe. Settings › Game libraries can put it back.
+    Hidden,
 }
 
 /// Everything the game details page shows.
@@ -70,7 +85,7 @@ pub struct ScanReport {
     pub warnings: Vec<String>,
     /// Outcome of listing the Steam games the account owns but has not installed.
     pub owned_library: OwnedLibraryStatus,
-    /// Owned, not installed Steam games added to the library by that lookup.
+    /// Owned, not installed games added by that pass (Steam, then the connected Epic and GOG accounts).
     pub owned_added: u32,
 }
 
@@ -83,6 +98,8 @@ pub struct LaunchTarget {
     pub installed: bool,
     pub executable_path: Option<PathBuf>,
     pub install_path: Option<PathBuf>,
+    /// An emulated game's emulator and system (`executable_path` is then the game file).
+    pub emulation: Option<EmulatorLaunch>,
 }
 
 /// An installed game whose processes the session monitor looks for.

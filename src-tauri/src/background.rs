@@ -25,7 +25,7 @@ const SAMPLE_INTERVAL: Duration = Duration::from_secs(3);
 /// Fills in cover, hero and logo for Epic, Xbox, GOG and standalone games once a SteamGridDB key is saved.
 /// Games still waiting are published through the state so the window can show a loading state for them,
 /// and each one is released as soon as its lookup ends (found or not).
-fn fetch_missing_artwork(app: &AppHandle, state: &AppState) {
+pub(crate) fn fetch_missing_artwork(app: &AppHandle, state: &AppState) {
     let artwork = state.artwork();
     match artwork.repair_cache() {
         Ok(0) => {}
@@ -96,7 +96,8 @@ fn run(app: &AppHandle) {
 fn sample(app: &AppHandle, state: &AppState, monitor: &mut ProcessMonitor) -> l8_core::CoreResult<()> {
     let repository = LibraryRepository::new(&state.db);
     let watched = repository.watched_games()?;
-    let running: HashSet<i64> = monitor.running_games(&watched);
+    let launched = state.tracker()?.launched_processes();
+    let running: HashSet<i64> = monitor.running_games(&watched, &launched);
     let changes = state.tracker()?.update(&repository, &running)?;
     for change in changes {
         match change {
