@@ -135,6 +135,9 @@
   .st-path .l8-field {
     flex: 1;
   }
+  .st-grp > .st-path-hint {
+    margin-top: 6px;
+  }
   .st-card {
     padding: 16px 18px;
     border-radius: var(--l8-radius-md);

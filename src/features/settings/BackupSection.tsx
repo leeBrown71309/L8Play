@@ -109,11 +109,6 @@ export function BackupSection() {
             readOnly
             mono
             icon="folder"
-            hint={
-              usedBytes > 0
-                ? t`${formatBytes(usedBytes, i18n.locale)} used · existing snapshots stay where they are`
-                : t`Existing snapshots stay where they are.`
-            }
           />
           <Button variant="ghost" onClick={() => reveal.mutate(null)}>
             {t`Open`}
@@ -121,6 +116,12 @@ export function BackupSection() {
           <Button variant="secondary" onClick={() => void changeFolder()}>
             {t`Change…`}
           </Button>
+        </div>
+        {/* Below the row, not inside the field: the buttons line up with the field box itself. */}
+        <div className="l8-field-hint st-path-hint">
+          {usedBytes > 0
+            ? t`${formatBytes(usedBytes, i18n.locale)} used · existing snapshots stay where they are`
+            : t`Existing snapshots stay where they are.`}
         </div>
         <SettingRow
           title={t`Verify every snapshot`}
