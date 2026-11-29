@@ -1,4 +1,4 @@
-L8Play 0.3.0 brings your emulated games into the library, connects your Epic Games and GOG accounts, and tidies up the library.
+L8Play 0.2.2 brings your emulated games into the library, connects your Epic Games and GOG accounts, and tidies up the library.
 
 - **Emulated games**: a new Emulation page in the sidebar. Add an emulator once, then the folders that hold your games: each game appears in your library with its console (PSP, 3DS, PS2, Switch…) and starts straight into the game, full screen, without going through the emulator's game list. About twenty emulators are recognised with their best launch options (PPSSPP, RetroArch, PCSX2, DuckStation, RPCS3, shadPS4, Azahar, Dolphin, Cemu, Ryujinx, Eden, Citron, melonDS, mGBA and more).
 - **Any other emulator** can be added too: you say which console it emulates, and its games open by giving it the game file. Each folder shows the file types L8Play looks for, and you can add more (Switch 2 `.nup` and `.nx` files are already listed).
