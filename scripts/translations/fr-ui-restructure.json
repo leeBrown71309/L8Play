@@ -1,0 +1,23 @@
+{
+  "A game you remove from your library lands here, so you can put it back.": "Un jeu que vous retirez de votre bibliothèque arrive ici, pour pouvoir le remettre.",
+  "All games ({0})": "Tous les jeux ({0})",
+  "All platforms ({0})": "Toutes les plateformes ({0})",
+  "Choose its program (.exe), then the folder that holds its games.": "Choisissez son programme (.exe), puis le dossier qui contient ses jeux.",
+  "Emulated games": "Jeux émulés",
+  "Emulation": "Émulation",
+  "Emulators and their game folders have their own page.": "Les émulateurs et leurs dossiers de jeux ont leur propre page.",
+  "Favourites ({favoriteCount})": "Favoris ({favoriteCount})",
+  "Games removed from your library. Scans don’t add them back; their saves and snapshots are kept until you put them back.": "Les jeux retirés de votre bibliothèque. Les scans ne les rajoutent pas ; leurs sauvegardes et snapshots sont gardés jusqu’à ce que vous les remettiez.",
+  "Installed ({0})": "Installés ({0})",
+  "L8Play doesn’t know this emulator yet: its games open by giving it the game file, which most emulators accept. Now add the folder that holds its games.": "L8Play ne connaît pas encore cet émulateur : ses jeux s’ouvrent en lui donnant le fichier du jeu, ce que la plupart des émulateurs acceptent. Ajoutez maintenant le dossier qui contient ses jeux.",
+  "Lists the games your Steam, Epic and GOG accounts own that aren’t installed on this PC. When it is off, they don’t appear anywhere in L8Play. Steam’s are read with your own free Steam Web API key or from your public profile (nothing is sent about you except the request itself); Epic’s and GOG’s come from their store accounts below.": "Liste les jeux de vos comptes Steam, Epic et GOG qui ne sont pas installés sur ce PC. Désactivé, ils n’apparaissent nulle part dans L8Play. Ceux de Steam sont lus avec votre clé Steam Web API gratuite ou depuis votre profil public (rien n’est envoyé sur vous à part la requête elle-même) ; ceux d’Epic et de GOG viennent de leurs comptes plus bas.",
+  "Not a known emulator yet: its games open by giving it the game file. Each folder says which console its games are for.": "Émulateur pas encore connu : ses jeux s’ouvrent en lui donnant le fichier du jeu. Chaque dossier indique la console de ses jeux.",
+  "Not installed ({0})": "Non installés ({0})",
+  "Open Emulation": "Ouvrir Émulation",
+  "Recognised with their best launch options: {names}. Any other emulator can be added too: L8Play then opens each game by giving it the game file.": "Reconnus avec leurs meilleures options de lancement : {names}. Tout autre émulateur peut aussi être ajouté : L8Play ouvre alors chaque jeu en lui donnant le fichier du jeu.",
+  "Saves only ({0})": "Sauvegardes seules ({0})",
+  "The trash is empty": "La corbeille est vide",
+  "Trash": "Corbeille",
+  "Which console are the games in this folder for? L8Play lists the game files of that console.": "Pour quelle console sont les jeux de ce dossier ? L8Play liste les fichiers de jeux de cette console.",
+  "Your emulators": "Vos émulateurs"
+}

@@ -69,6 +69,11 @@ msgstr "{0} · connected since {1}"
 msgid "{0} / {MAX_NAME}"
 msgstr "{0} / {MAX_NAME}"
 
+#. placeholder {0}: emulator.name
+#: src/features/emulation/EmulationPage.tsx:279
+msgid "{0} added"
+msgstr "{0} added"
+
 #. placeholder {0}: report.fetched
 #. placeholder {1}: report.notFound
 #. placeholder {2}: report.failed
@@ -94,7 +99,7 @@ msgstr "{0} conflicts"
 
 #. placeholder {0}: game.title
 #: src/features/console/core/use-console-play.ts:48
-#: src/features/library/use-game-actions.ts:45
+#: src/features/library/use-game-actions.ts:46
 msgid "{0} could not be started"
 msgstr "{0} could not be started"
 
@@ -110,10 +115,20 @@ msgstr "{0} failed"
 msgid "{0} files"
 msgstr "{0} files"
 
+#. placeholder {0}: emulator.gameCount
+#: src/features/emulation/EmulationPage.tsx:205
+msgid "{0} games"
+msgstr "{0} games"
+
 #. placeholder {0}: result.added.length
 #: src/features/library/AddGameDialogs.tsx:114
 msgid "{0} games added"
 msgstr "{0} games added"
+
+#. placeholder {0}: result.found
+#: src/features/emulation/EmulationPage.tsx:88
+msgid "{0} games found"
+msgstr "{0} games found"
 
 #. placeholder {0}: library.length
 #: src/features/onboarding/OnboardingDialog.tsx:143
@@ -250,7 +265,7 @@ msgid "{0} used"
 msgstr "{0} used"
 
 #. placeholder {0}: formatBytes(usedBytes, i18n.locale)
-#: src/features/settings/BackupSection.tsx:114
+#: src/features/settings/BackupSection.tsx:123
 msgid "{0} used · existing snapshots stay where they are"
 msgstr "{0} used · existing snapshots stay where they are"
 
@@ -273,6 +288,7 @@ msgstr "{0} was removed from your library"
 msgid "{added} new, {uninstalled} no longer installed — {total} games in total."
 msgstr "{added} new, {uninstalled} no longer installed — {total} games in total."
 
+#: src/features/emulation/EmulationPage.tsx:168
 #: src/features/onboarding/OnboardingParts.tsx:139
 msgid "{count} games"
 msgstr "{count} games"
@@ -327,11 +343,11 @@ msgstr "{summary}. {0} snapshots only exist in Google Drive and were left out."
 msgid "{title} · {0} played"
 msgstr "{title} · {0} played"
 
-#: src/features/settings/RemovedGamesBlock.tsx:24
+#: src/features/trash/RemovedGamesBlock.tsx:23
 msgid "{title} could not be put back"
 msgstr "{title} could not be put back"
 
-#: src/features/settings/RemovedGamesBlock.tsx:20
+#: src/features/trash/RemovedGamesBlock.tsx:19
 msgid "{title} is back in your library"
 msgstr "{title} is back in your library"
 
@@ -362,6 +378,8 @@ msgstr "1 file"
 msgid "1 file · {size}"
 msgstr "1 file · {size}"
 
+#: src/features/emulation/EmulationPage.tsx:168
+#: src/features/emulation/EmulationPage.tsx:205
 #: src/features/onboarding/OnboardingParts.tsx:139
 #: src/features/onboarding/OnboardingParts.tsx:147
 msgid "1 game"
@@ -442,6 +460,10 @@ msgstr "A game is running. Restarting now closes L8Play and may interrupt automa
 msgid "A game was played on two devices. Open Cloud Storage to choose which save to keep."
 msgstr "A game was played on two devices. Open Cloud Storage to choose which save to keep."
 
+#: src/features/trash/RemovedGamesBlock.tsx:34
+msgid "A game you remove from your library lands here, so you can put it back."
+msgstr "A game you remove from your library lands here, so you can put it back."
+
 #: src/features/settings/SteamKeyBlock.tsx:71
 msgid "A key is needed"
 msgstr "A key is needed"
@@ -466,7 +488,7 @@ msgstr "A snapshot is taken automatically each time you stop playing. You can al
 msgid "A soft background tone while console mode is open"
 msgstr "A soft background tone while console mode is open"
 
-#: src/features/settings/SettingsPage.tsx:289
+#: src/features/settings/SettingsPage.tsx:296
 msgid "About"
 msgstr "About"
 
@@ -504,20 +526,37 @@ msgstr "Add {0} to favourites"
 msgid "Add 1 game"
 msgstr "Add 1 game"
 
-#: src/components/shell/NavRail.tsx:62
+#. placeholder {0}: emulator.name
+#: src/features/emulation/EmulatorDialogs.tsx:66
+msgid "Add a {0} game folder"
+msgstr "Add a {0} game folder"
+
+#: src/components/shell/NavRail.tsx:65
 #: src/features/library/AddGameDialogs.tsx:224
 #: src/features/onboarding/OnboardingDialog.tsx:230
-#: src/features/settings/SettingsPage.tsx:178
+#: src/features/settings/SettingsPage.tsx:186
 msgid "Add a game"
 msgstr "Add a game"
+
+#: src/features/emulation/EmulationPage.tsx:236
+msgid "Add a game folder"
+msgstr "Add a game folder"
 
 #: src/features/game-details/GameOverview.tsx:149
 msgid "Add a save folder"
 msgstr "Add a save folder"
 
-#: src/features/settings/SettingsPage.tsx:175
+#: src/features/settings/SettingsPage.tsx:183
 msgid "Add a whole folder of games, or any game by choosing its .exe file."
 msgstr "Add a whole folder of games, or any game by choosing its .exe file."
+
+#: src/features/emulation/EmulationPage.tsx:312
+msgid "Add an emulator"
+msgstr "Add an emulator"
+
+#: src/features/emulation/EmulationPage.tsx:309
+msgid "Add an emulator once, then the folders that hold your games. Each game appears in your library and starts straight into the game, full screen, without going through the emulator’s game list. L8Play only reads the game files you already have."
+msgstr "Add an emulator once, then the folders that hold your games. Each game appears in your library and starts straight into the game, full screen, without going through the emulator’s game list. L8Play only reads the game files you already have."
 
 #: src/features/dashboard/DashboardPage.tsx:62
 #: src/features/library/LibraryPage.tsx:61
@@ -529,10 +568,18 @@ msgstr "Add game"
 msgid "Add its save folder yourself to protect it."
 msgstr "Add its save folder yourself to protect it."
 
+#: src/features/emulation/EmulationPage.tsx:231
+msgid "Add the folder that holds your games to list them."
+msgstr "Add the folder that holds your games to list them."
+
 #: src/features/console/views/GamePanel.tsx:84
 #: src/features/game-details/GameHero.tsx:162
 msgid "Add to favourites"
 msgstr "Add to favourites"
+
+#: src/features/emulation/EmulationPage.tsx:321
+msgid "Add your first emulator"
+msgstr "Add your first emulator"
 
 #: src/features/game-details/PropertiesPanel.tsx:41
 msgid "Added"
@@ -560,7 +607,6 @@ msgid "Advanced: use my own Google project"
 msgstr "Advanced: use my own Google project"
 
 #: src/features/console/components/modals/LetterPicker.tsx:61
-#: src/features/library/LibraryToolbar.tsx:45
 #: src/features/save-manager/SaveManagerPage.tsx:193
 #: src/features/saves/GameSavesPanel.tsx:84
 msgid "All"
@@ -568,10 +614,19 @@ msgstr "All"
 
 #: src/features/console/components/FilterChips.tsx:19
 #: src/features/console/views/SavesView.tsx:84
-#: src/features/library/LibraryToolbar.tsx:54
 #: src/features/save-manager/SaveManagerPage.tsx:116
 msgid "All games"
 msgstr "All games"
+
+#. placeholder {0}: installCounts.all
+#: src/features/library/LibraryToolbar.tsx:61
+msgid "All games ({0})"
+msgstr "All games ({0})"
+
+#. placeholder {0}: games.length
+#: src/features/library/LibraryToolbar.tsx:47
+msgid "All platforms ({0})"
+msgstr "All platforms ({0})"
 
 #: src/components/shell/use-cloud-summary.ts:76
 msgid "All saves in sync"
@@ -602,13 +657,19 @@ msgid "Always kept"
 msgstr "Always kept"
 
 #: src/features/settings/BackupSection.tsx:68
-#: src/features/settings/BackupSection.tsx:128
+#: src/features/settings/BackupSection.tsx:129
 msgid "Always on"
 msgstr "Always on"
 
 #: src/features/console/views/use-settings-rows.ts:71
 msgid "Ambient sound"
 msgstr "Ambient sound"
+
+#: src/components/game/PlatformTag.tsx:32
+#: src/features/emulation/EmulationPage.tsx:192
+#: src/features/emulation/EmulatorDialogs.tsx:160
+msgid "Another console"
+msgstr "Another console"
 
 #: src/features/save-manager/SaveManagerPage.tsx:204
 msgid "Anywhere"
@@ -622,18 +683,18 @@ msgstr "API key removed"
 msgid "API key saved"
 msgstr "API key saved"
 
-#: src/features/settings/SettingsPage.tsx:287
+#: src/features/settings/SettingsPage.tsx:294
 msgid "Appearance"
 msgstr "Appearance"
 
-#: src/features/settings/SettingsPage.tsx:253
+#: src/features/settings/SettingsPage.tsx:260
 msgid "Application details could not be read."
 msgstr "Application details could not be read."
 
 #: src/features/console/views/GamePanel.tsx:113
 #: src/features/game-details/GameDetailsPage.tsx:81
 #: src/features/game-details/GameOverview.tsx:152
-#: src/features/settings/SettingsPage.tsx:283
+#: src/features/settings/SettingsPage.tsx:290
 msgid "Artwork"
 msgstr "Artwork"
 
@@ -695,7 +756,7 @@ msgstr "Automatic snapshots"
 msgid "Automatic snapshots per game"
 msgstr "Automatic snapshots per game"
 
-#: src/features/settings/SettingsPage.tsx:199
+#: src/features/settings/SettingsPage.tsx:206
 msgid "Available"
 msgstr "Available"
 
@@ -742,7 +803,7 @@ msgstr "Backed up on this PC and in Google Drive"
 msgid "Backing up now"
 msgstr "Backing up now"
 
-#: src/features/settings/SettingsPage.tsx:285
+#: src/features/settings/SettingsPage.tsx:292
 msgid "Backup"
 msgstr "Backup"
 
@@ -772,6 +833,9 @@ msgid "By {0}"
 msgstr "By {0}"
 
 #: src/features/cloud/CloudPage.tsx:258
+#: src/features/emulation/EmulatorDialogs.tsx:74
+#: src/features/emulation/EmulatorDialogs.tsx:181
+#: src/features/emulation/EmulatorDialogs.tsx:238
 #: src/features/library/AddGameDialogs.tsx:137
 #: src/features/library/AddGameDialogs.tsx:228
 #: src/features/library/RemoveGameDialog.tsx:64
@@ -789,6 +853,8 @@ msgstr "cancel"
 
 #: src/features/console/components/modals/ConfirmRestoreModal.tsx:53
 #: src/features/dashboard/dashboard-sections.tsx:93
+#: src/features/emulation/EmulatorDialogs.tsx:80
+#: src/features/emulation/EmulatorDialogs.tsx:187
 #: src/features/game-details/InstallSavesGame.tsx:90
 #: src/features/library/AddGameDialogs.tsx:143
 #: src/features/library/AddGameDialogs.tsx:233
@@ -820,7 +886,11 @@ msgstr "Change artwork"
 msgid "Change artwork in the desktop interface"
 msgstr "Change artwork in the desktop interface"
 
-#: src/features/settings/BackupSection.tsx:122
+#: src/features/emulation/EmulationPage.tsx:226
+msgid "Change console"
+msgstr "Change console"
+
+#: src/features/settings/BackupSection.tsx:117
 msgid "Change…"
 msgstr "Change…"
 
@@ -881,7 +951,7 @@ msgstr "Check your connection, then try again."
 msgid "Checking…"
 msgstr "Checking…"
 
-#: src/features/settings/BackupSection.tsx:127
+#: src/features/settings/BackupSection.tsx:128
 msgid "Checks a SHA-256 hash after writing, so a damaged copy is caught immediately."
 msgstr "Checks a SHA-256 hash after writing, so a damaged copy is caught immediately."
 
@@ -897,6 +967,14 @@ msgstr "Choose an image"
 msgid "Choose another folder…"
 msgstr "Choose another folder…"
 
+#: src/features/emulation/EmulationPage.tsx:226
+msgid "Choose its console"
+msgstr "Choose its console"
+
+#: src/features/emulation/EmulationPage.tsx:322
+msgid "Choose its program (.exe), then the folder that holds its games."
+msgstr "Choose its program (.exe), then the folder that holds its games."
+
 #: src/features/library/AddGameDialogs.tsx:251
 msgid "Choose one program"
 msgstr "Choose one program"
@@ -908,6 +986,14 @@ msgstr "Choose the backup folder of a single game. Sub-folders become separate n
 #: src/features/saves-import/ImportSavesDialogs.tsx:107
 msgid "Choose the backup folder of the game"
 msgstr "Choose the backup folder of the game"
+
+#: src/features/emulation/EmulationPage.tsx:54
+msgid "Choose the emulator's program (.exe)"
+msgstr "Choose the emulator's program (.exe)"
+
+#: src/features/emulation/EmulatorDialogs.tsx:92
+msgid "Choose the folder"
+msgstr "Choose the folder"
 
 #: src/features/library/AddGameDialogs.tsx:208
 msgid "Choose the folder that contains your games"
@@ -926,6 +1012,11 @@ msgstr "Choose the folder to restore into"
 msgid "Choose the folder where {0} keeps its saves"
 msgstr "Choose the folder where {0} keeps its saves"
 
+#. placeholder {0}: emulator.name
+#: src/features/emulation/EmulationPage.tsx:79
+msgid "Choose the folder with your {0} games"
+msgstr "Choose the folder with your {0} games"
+
 #: src/features/game-details/InstallSavesGame.tsx:53
 #: src/features/library/use-library-flows.ts:72
 msgid "Choose the game's executable"
@@ -938,6 +1029,10 @@ msgstr "Choose where snapshots are stored"
 #: src/features/save-manager/use-export-saves.ts:36
 msgid "Choose where to save the export"
 msgstr "Choose where to save the export"
+
+#: src/features/emulation/EmulationPage.tsx:47
+msgid "Choosing a file needs the desktop app"
+msgstr "Choosing a file needs the desktop app"
 
 #: src/features/saves/use-folder-picker.ts:16
 msgid "Choosing a folder needs the desktop app"
@@ -1012,7 +1107,7 @@ msgstr "Close the game before using the Drive version."
 msgid "Close the game first"
 msgstr "Close the game first"
 
-#: src/features/settings/SettingsPage.tsx:98
+#: src/features/settings/SettingsPage.tsx:97
 msgid "Closing the window hides it instead of quitting, so automatic backups and Drive sync keep working. Quit from the tray icon."
 msgstr "Closing the window hides it instead of quitting, so automatic backups and Drive sync keep working. Quit from the tray icon."
 
@@ -1023,11 +1118,11 @@ msgstr "Closing the window keeps L8Play running so automatic backups still happe
 #: src/features/console/components/ConsoleTopBar.tsx:25
 #: src/features/console/views/CloudView.tsx:129
 #: src/features/console/views/CloudView.tsx:131
-#: src/features/settings/SettingsPage.tsx:286
+#: src/features/settings/SettingsPage.tsx:293
 msgid "Cloud"
 msgstr "Cloud"
 
-#: src/components/shell/NavRail.tsx:79
+#: src/components/shell/NavRail.tsx:83
 #: src/features/cloud/CloudPage.tsx:173
 msgid "Cloud Storage"
 msgstr "Cloud Storage"
@@ -1040,7 +1135,7 @@ msgstr "Code or page text"
 msgid "Code shown on Epic’s page:"
 msgstr "Code shown on Epic’s page:"
 
-#: src/components/shell/NavRail.tsx:63
+#: src/components/shell/NavRail.tsx:66
 msgid "Collapse the menu"
 msgstr "Collapse the menu"
 
@@ -1088,6 +1183,10 @@ msgstr "Connect Google Drive to also keep snapshots there, or only there."
 msgid "Connected"
 msgstr "Connected"
 
+#: src/features/emulation/EmulatorDialogs.tsx:202
+msgid "Console"
+msgstr "Console"
+
 #: src/components/shell/QuickRail.tsx:84
 #: src/features/console/ConsoleHost.tsx:134
 msgid "Console mode"
@@ -1130,7 +1229,7 @@ msgstr "Controls"
 msgid "Copies"
 msgstr "Copies"
 
-#: src/features/settings/SettingsPage.tsx:222
+#: src/features/settings/SettingsPage.tsx:229
 msgid "Copies new snapshots to Google Drive in the background while an account is connected."
 msgstr "Copies new snapshots to Google Drive in the background while an account is connected."
 
@@ -1196,11 +1295,11 @@ msgstr "Current version"
 msgid "Damaged"
 msgstr "Damaged"
 
-#: src/components/shell/NavRail.tsx:76
+#: src/components/shell/NavRail.tsx:79
 msgid "Dashboard"
 msgstr "Dashboard"
 
-#: src/features/settings/SettingsPage.tsx:246
+#: src/features/settings/SettingsPage.tsx:253
 msgid "Database"
 msgstr "Database"
 
@@ -1208,7 +1307,7 @@ msgstr "Database"
 msgid "Date"
 msgstr "Date"
 
-#: src/features/library/LibraryToolbar.tsx:67
+#: src/features/library/LibraryToolbar.tsx:79
 msgid "Date added"
 msgstr "Date added"
 
@@ -1321,6 +1420,10 @@ msgstr "Disconnect Google Drive?"
 msgid "Dismiss"
 msgstr "Dismiss"
 
+#: src/features/emulation/EmulatorDialogs.tsx:244
+msgid "Don’t remove"
+msgstr "Don’t remove"
+
 #: src/features/artwork/ArtworkDialog.tsx:169
 #: src/features/saves-import/ImportSavesDialogs.tsx:412
 #: src/features/saves/FindSavesDialog.tsx:73
@@ -1379,7 +1482,7 @@ msgstr "Each snapshot is copied and checked. You can keep using L8Play meanwhile
 msgid "Ember (dark)"
 msgstr "Ember (dark)"
 
-#: src/features/settings/SettingsPage.tsx:58
+#: src/features/settings/SettingsPage.tsx:57
 msgid "Ember is the dark theme; Rosé is its light counterpart."
 msgstr "Ember is the dark theme; Rosé is its light counterpart."
 
@@ -1387,6 +1490,28 @@ msgstr "Ember is the dark theme; Rosé is its light counterpart."
 #: src/features/saves-import/ImportSavesDialogs.tsx:243
 msgid "Empty folders skipped: {0}"
 msgstr "Empty folders skipped: {0}"
+
+#: src/components/game/PlatformTag.tsx:22
+msgid "Emulated"
+msgstr "Emulated"
+
+#: src/features/settings/SettingsPage.tsx:173
+msgid "Emulated games"
+msgstr "Emulated games"
+
+#. placeholder {0}: consoleName(chosen)
+#: src/features/emulation/EmulationPage.tsx:223
+msgid "Emulates: {0}. Not a known emulator yet: its games open by giving it the game file."
+msgstr "Emulates: {0}. Not a known emulator yet: its games open by giving it the game file."
+
+#: src/components/shell/NavRail.tsx:81
+#: src/features/emulation/EmulationPage.tsx:307
+msgid "Emulation"
+msgstr "Emulation"
+
+#: src/features/settings/SettingsPage.tsx:174
+msgid "Emulators and their game folders have their own page."
+msgstr "Emulators and their game folders have their own page."
 
 #: src/features/game-details/PropertiesPanel.tsx:75
 msgid "Enter a year between 1970 and 2100."
@@ -1428,7 +1553,7 @@ msgstr "Evidence:"
 msgid "Executable"
 msgstr "Executable"
 
-#: src/features/settings/BackupSection.tsx:115
+#: src/features/settings/BackupSection.tsx:124
 msgid "Existing snapshots stay where they are."
 msgstr "Existing snapshots stay where they are."
 
@@ -1437,7 +1562,7 @@ msgstr "Existing snapshots stay where they are."
 msgid "Exit console mode"
 msgstr "Exit console mode"
 
-#: src/components/shell/NavRail.tsx:63
+#: src/components/shell/NavRail.tsx:66
 msgid "Expand the menu"
 msgstr "Expand the menu"
 
@@ -1448,6 +1573,10 @@ msgstr "Export all saves"
 #: src/features/save-manager/SaveManagerPage.tsx:166
 msgid "Exporting…"
 msgstr "Exporting…"
+
+#: src/features/emulation/EmulationPage.tsx:163
+msgid "Extra file types of this folder"
+msgstr "Extra file types of this folder"
 
 #: src/components/ds/status-badge.tsx:58
 #: src/features/cloud/TransferList.tsx:48
@@ -1464,15 +1593,22 @@ msgid "Favourite"
 msgstr "Favourite"
 
 #: src/features/console/components/FilterChips.tsx:21
-#: src/features/library/LibraryToolbar.tsx:111
 msgid "Favourites"
 msgstr "Favourites"
+
+#: src/features/library/LibraryToolbar.tsx:68
+msgid "Favourites ({favoriteCount})"
+msgstr "Favourites ({favoriteCount})"
 
 #: src/features/saves/SnapshotTimeline.tsx:188
 msgid "File missing"
 msgstr "File missing"
 
-#: src/features/library/LibraryToolbar.tsx:73
+#: src/features/emulation/EmulatorDialogs.tsx:112
+msgid "File types L8Play looks for"
+msgstr "File types L8Play looks for"
+
+#: src/features/library/LibraryToolbar.tsx:85
 msgid "Filter by title"
 msgstr "Filter by title"
 
@@ -1525,11 +1661,19 @@ msgstr "Folder named like the game"
 msgid "Folder named like the install folder"
 msgstr "Folder named like the install folder"
 
+#: src/features/emulation/EmulationPage.tsx:168
+msgid "Folder not found"
+msgstr "Folder not found"
+
+#: src/features/emulation/EmulatorDialogs.tsx:131
+msgid "For a format L8Play doesn’t list yet. Separate them with commas."
+msgstr "For a format L8Play doesn’t list yet. Separate them with commas."
+
 #: src/features/game-details/InstallSavesGame.tsx:111
 msgid "For a game installed outside the stores. L8Play adds it to your library and joins these saves to it."
 msgstr "For a game installed outside the stores. L8Play adds it to your library and joins these saves to it."
 
-#: src/features/settings/SettingsPage.tsx:207
+#: src/features/settings/SettingsPage.tsx:214
 msgid "For games the database does not know, “Find saves” on a game’s page asks PCGamingWiki and searches your PC. Nothing is backed up until you confirm a folder."
 msgstr "For games the database does not know, “Find saves” on a game’s page asks PCGamingWiki and searches your PC. Nothing is backed up until you confirm a folder."
 
@@ -1546,7 +1690,7 @@ msgstr "Found {games} games"
 #. placeholder {2}: count("xbox")
 #. placeholder {3}: count("gog")
 #. placeholder {4}: count("standalone")
-#: src/features/settings/SettingsPage.tsx:143
+#: src/features/settings/SettingsPage.tsx:142
 msgid "Found automatically from their launchers. {0} Steam · {1} Epic · {2} Xbox · {3} GOG · {4} added by hand."
 msgstr "Found automatically from their launchers. {0} Steam · {1} Epic · {2} Xbox · {3} GOG · {4} added by hand."
 
@@ -1574,15 +1718,19 @@ msgstr "Game closed"
 msgid "Game details are private"
 msgstr "Game details are private"
 
+#: src/features/emulation/EmulationPage.tsx:247
+msgid "Game folders"
+msgstr "Game folders"
+
 #: src/features/saves/CreateSnapshotDialog.tsx:169
 msgid "Game is closed"
 msgstr "Game is closed"
 
-#: src/features/settings/SettingsPage.tsx:142
+#: src/features/settings/SettingsPage.tsx:141
 msgid "Game launchers"
 msgstr "Game launchers"
 
-#: src/features/settings/SettingsPage.tsx:282
+#: src/features/settings/SettingsPage.tsx:289
 msgid "Game Libraries"
 msgstr "Game Libraries"
 
@@ -1620,6 +1768,10 @@ msgstr "Games listed"
 msgid "Games per page"
 msgstr "Games per page"
 
+#: src/features/trash/TrashPage.tsx:17
+msgid "Games removed from your library. Scans don’t add them back; their saves and snapshots are kept until you put them back."
+msgstr "Games removed from your library. Scans don’t add them back; their saves and snapshots are kept until you put them back."
+
 #: src/features/onboarding/OnboardingDialog.tsx:243
 msgid "Games without a known save folder can be completed later from their page."
 msgstr "Games without a known save folder can be completed later from their page."
@@ -1628,7 +1780,7 @@ msgstr "Games without a known save folder can be completed later from their page
 msgid "Games you play will show up here, most recent first."
 msgstr "Games you play will show up here, most recent first."
 
-#: src/features/settings/SettingsPage.tsx:281
+#: src/features/settings/SettingsPage.tsx:288
 msgid "General"
 msgstr "General"
 
@@ -1689,7 +1841,7 @@ msgstr "Google could not be reached. Check your connection and try again."
 msgid "Google Drive"
 msgstr "Google Drive"
 
-#: src/features/settings/SettingsPage.tsx:227
+#: src/features/settings/SettingsPage.tsx:234
 msgid "Google Drive account"
 msgstr "Google Drive account"
 
@@ -1742,7 +1894,7 @@ msgstr "Google refused the sign-in. Check the OAuth client, or sign in again."
 msgid "Google storage"
 msgstr "Google storage"
 
-#: src/features/library/LibraryToolbar.tsx:126
+#: src/features/library/LibraryToolbar.tsx:118
 msgid "Grid view (Ctrl+G)"
 msgstr "Grid view (Ctrl+G)"
 
@@ -1878,7 +2030,7 @@ msgid "Install or link {0}"
 msgstr "Install or link {0}"
 
 #: src/features/game-details/GameOverview.tsx:59
-#: src/features/library/LibraryToolbar.tsx:66
+#: src/features/library/LibraryToolbar.tsx:78
 msgid "Install size"
 msgstr "Install size"
 
@@ -1886,12 +2038,7 @@ msgstr "Install size"
 msgid "Install the update now?"
 msgstr "Install the update now?"
 
-#: src/features/library/LibraryToolbar.tsx:93
-msgid "Installation"
-msgstr "Installation"
-
 #: src/features/console/components/FilterChips.tsx:22
-#: src/features/library/LibraryToolbar.tsx:55
 msgid "Installed"
 msgstr "Installed"
 
@@ -1900,9 +2047,18 @@ msgstr "Installed"
 msgid "Installed · {0}"
 msgstr "Installed · {0}"
 
-#: src/features/settings/SettingsPage.tsx:73
+#. placeholder {0}: installCounts.installed
+#: src/features/library/LibraryToolbar.tsx:62
+msgid "Installed ({0})"
+msgstr "Installed ({0})"
+
+#: src/features/settings/SettingsPage.tsx:72
 msgid "Interface language."
 msgstr "Interface language."
+
+#: src/features/emulation/EmulationPage.tsx:296
+msgid "It could not be removed"
+msgstr "It could not be removed"
 
 #: src/features/cloud/ConflictNotices.tsx:61
 msgid "It happens when this PC and Google Drive each hold a different latest save of the same game, so L8Play cannot tell which one is right. It usually means the game was played on two PCs, or that L8Play was reinstalled. Nothing is lost: both saves are kept and never cleaned up automatically. Press Resolve to choose one (if you are unsure, choose “Keep both, change nothing yet”), or leave it for later."
@@ -1915,6 +2071,14 @@ msgstr "It will be tried again"
 #: src/features/artwork/ArtworkDialog.tsx:241
 msgid "It’s free: add your own SteamGridDB API key once and thousands of community covers, heroes and logos become available."
 msgstr "It’s free: add your own SteamGridDB API key once and thousands of community covers, heroes and logos become available."
+
+#: src/features/emulation/EmulatorDialogs.tsx:255
+msgid "Its {count} games leave your library. Games with snapshots stay, as not installed, so their saves are kept."
+msgstr "Its {count} games leave your library. Games with snapshots stay, as not installed, so their saves are kept."
+
+#: src/features/emulation/EmulatorDialogs.tsx:254
+msgid "Its game leaves your library. A game with snapshots stays, as not installed, so its saves are kept."
+msgstr "Its game leaves your library. A game with snapshots stays, as not installed, so its saves are kept."
 
 #: src/features/library/RemoveGameDialog.tsx:41
 msgid "Its saves and snapshots are kept. Settings › Game libraries can put it back."
@@ -1968,7 +2132,7 @@ msgid "Keep on this PC"
 msgstr "Keep on this PC"
 
 #: src/features/onboarding/OnboardingDialog.tsx:257
-#: src/features/settings/SettingsPage.tsx:97
+#: src/features/settings/SettingsPage.tsx:96
 msgid "Keep running in the notification area"
 msgstr "Keep running in the notification area"
 
@@ -1990,6 +2154,14 @@ msgstr "Kind"
 msgid "L8Play {0} is ready to download. Open Settings to install it."
 msgstr "L8Play {0} is ready to download. Open Settings to install it."
 
+#: src/features/emulation/EmulationPage.tsx:282
+msgid "L8Play doesn’t know this emulator yet: its games open by giving it the game file, which most emulators accept."
+msgstr "L8Play doesn’t know this emulator yet: its games open by giving it the game file, which most emulators accept."
+
+#: src/features/emulation/EmulatorDialogs.tsx:178
+msgid "L8Play doesn’t know this emulator yet. The console tells it which game files to list and which tag its games get."
+msgstr "L8Play doesn’t know this emulator yet. The console tells it which game files to list and which tag its games get."
+
 #: src/features/onboarding/OnboardingDialog.tsx:108
 msgid "L8Play finds your games, launches them from one place and keeps a copy of every save — on this PC and, if you like, in your own Google Drive."
 msgstr "L8Play finds your games, launches them from one place and keeps a copy of every save — on this PC and, if you like, in your own Google Drive."
@@ -2001,6 +2173,15 @@ msgstr "L8Play forgets this sign-in. The games already listed stay in your libra
 #: src/features/saves/RestoreSnapshotDialog.tsx:154
 msgid "L8Play keeps “Safety copy before restore” on this PC, so you can undo this by restoring it from Saves."
 msgstr "L8Play keeps “Safety copy before restore” on this PC, so you can undo this by restoring it from Saves."
+
+#: src/features/emulation/EmulatorDialogs.tsx:70
+msgid "L8Play lists the game files of this folder and its subfolders."
+msgstr "L8Play lists the game files of this folder and its subfolders."
+
+#. placeholder {0}: emulator.name
+#: src/features/emulation/EmulationPage.tsx:92
+msgid "L8Play looks for the game files {0} opens, in this folder and its subfolders."
+msgstr "L8Play looks for the game files {0} opens, in this folder and its subfolders."
 
 #: src/features/cloud/CloudPage.tsx:67
 msgid "L8Play only accesses the files it creates, in a folder named “L8Play” in your Drive. It cannot see anything else."
@@ -2032,8 +2213,8 @@ msgid "L8Play will restart to finish."
 msgstr "L8Play will restart to finish."
 
 #: src/features/console/views/use-settings-rows.ts:90
-#: src/features/settings/SettingsPage.tsx:72
-#: src/features/settings/SettingsPage.tsx:76
+#: src/features/settings/SettingsPage.tsx:71
+#: src/features/settings/SettingsPage.tsx:75
 msgid "Language"
 msgstr "Language"
 
@@ -2078,7 +2259,7 @@ msgstr "Last sync"
 msgid "Later"
 msgstr "Later"
 
-#: src/features/library/use-game-actions.ts:40
+#: src/features/library/use-game-actions.ts:41
 msgid "Launching {via}. Play time is recorded automatically."
 msgstr "Launching {via}. Play time is recorded automatically."
 
@@ -2107,7 +2288,7 @@ msgstr "Library"
 msgid "Linking a game needs the desktop app"
 msgstr "Linking a game needs the desktop app"
 
-#: src/features/library/LibraryToolbar.tsx:127
+#: src/features/library/LibraryToolbar.tsx:119
 msgid "List view (Ctrl+L)"
 msgstr "List view (Ctrl+L)"
 
@@ -2119,9 +2300,9 @@ msgstr "Listed on PCGamingWiki"
 msgid "Lists the games in your Epic library and opens the Epic Games Launcher to install them."
 msgstr "Lists the games in your Epic library and opens the Epic Games Launcher to install them."
 
-#: src/features/settings/SettingsPage.tsx:152
-msgid "Lists the games your Steam account owns, read from Steam with your own free Steam Web API key or from your public profile. Nothing is sent about you except the request itself. Epic and GOG games are listed from their store accounts below."
-msgstr "Lists the games your Steam account owns, read from Steam with your own free Steam Web API key or from your public profile. Nothing is sent about you except the request itself. Epic and GOG games are listed from their store accounts below."
+#: src/features/settings/SettingsPage.tsx:151
+msgid "Lists the games your Steam, Epic and GOG accounts own that aren’t installed on this PC. When it is off, they don’t appear anywhere in L8Play. Steam’s are read with your own free Steam Web API key or from your public profile (nothing is sent about you except the request itself); Epic’s and GOG’s come from their store accounts below."
+msgstr "Lists the games your Steam, Epic and GOG accounts own that aren’t installed on this PC. When it is off, they don’t appear anywhere in L8Play. Steam’s are read with your own free Steam Web API key or from your public profile (nothing is sent about you except the request itself); Epic’s and GOG’s come from their store accounts below."
 
 #: src/features/settings/StoreAccountsBlock.tsx:219
 msgid "Lists your GOG library and opens GOG Galaxy to install games."
@@ -2140,7 +2321,7 @@ msgid "Lists your Xbox and Microsoft Store games and opens the Xbox app to insta
 msgstr "Lists your Xbox and Microsoft Store games and opens the Xbox app to install them."
 
 #: src/features/console/views/LibraryView.tsx:96
-#: src/features/settings/SettingsPage.tsx:252
+#: src/features/settings/SettingsPage.tsx:259
 msgid "Loading…"
 msgstr "Loading…"
 
@@ -2172,11 +2353,11 @@ msgstr "Looks in the usual save folders (AppData, Documents, Saved Games, Steam)
 msgid "Looks up cover, hero and logo for Epic and standalone games. This also runs when the app starts."
 msgstr "Looks up cover, hero and logo for Epic and standalone games. This also runs when the app starts."
 
-#: src/features/settings/SettingsPage.tsx:195
+#: src/features/settings/SettingsPage.tsx:202
 msgid "Ludusavi save database"
 msgstr "Ludusavi save database"
 
-#: src/components/shell/NavRail.tsx:90
+#: src/components/shell/NavRail.tsx:94
 msgid "Main"
 msgstr "Main"
 
@@ -2254,7 +2435,7 @@ msgstr "More snapshot actions"
 msgid "Move these imported snapshots to the installed game, so they restore into its own save folder."
 msgstr "Move these imported snapshots to the installed game, so they restore into its own save folder."
 
-#: src/components/shell/NavRail.tsx:77
+#: src/components/shell/NavRail.tsx:80
 #: src/features/game-details/GameHero.tsx:84
 #: src/features/library/LibraryPage.tsx:48
 #: src/features/library/LibraryPage.tsx:164
@@ -2265,7 +2446,7 @@ msgstr "My Games"
 msgid "Name"
 msgstr "Name"
 
-#: src/features/settings/SettingsPage.tsx:309
+#: src/features/settings/SettingsPage.tsx:316
 msgid "Needs your attention"
 msgstr "Needs your attention"
 
@@ -2308,9 +2489,18 @@ msgstr "Next"
 msgid "Next page"
 msgstr "Next page"
 
+#. placeholder {0}: emulator.name
+#: src/features/emulation/EmulationPage.tsx:88
+msgid "No {0} games found in this folder"
+msgstr "No {0} games found in this folder"
+
 #: src/features/library/use-library-flows.ts:29
 msgid "No changes — {total} games in your library."
 msgstr "No changes — {total} games in your library."
+
+#: src/features/emulation/EmulatorDialogs.tsx:207
+msgid "No console matches. Choose “Another console” to list its file types yourself."
+msgstr "No console matches. Choose “Another console” to list its file types yourself."
 
 #: src/features/console/components/ConsoleTopBar.tsx:61
 msgid "No controller"
@@ -2319,6 +2509,15 @@ msgstr "No controller"
 #: src/features/console/components/ConsoleTopBar.tsx:58
 msgid "No controller connected"
 msgstr "No controller connected"
+
+#. placeholder {0}: emulator.name
+#: src/features/emulation/EmulatorDialogs.tsx:99
+msgid "No core is installed in {0} yet. Install one from its Online Updater (Core Downloader), then try again."
+msgstr "No core is installed in {0} yet. Install one from its Online Updater (Core Downloader), then try again."
+
+#: src/features/emulation/EmulationPage.tsx:218
+msgid "No core is installed yet: add one from RetroArch’s Online Updater."
+msgstr "No core is installed yet: add one from RetroArch’s Online Updater."
 
 #: src/features/library/AddGameDialogs.tsx:162
 msgid "No game found. Choose the folder that contains your games, one folder per game."
@@ -2398,6 +2597,14 @@ msgstr "No snapshots yet"
 msgid "No snapshots yet. A snapshot is taken automatically each time you stop playing."
 msgstr "No snapshots yet. A snapshot is taken automatically each time you stop playing."
 
+#: src/features/emulation/EmulatorDialogs.tsx:122
+msgid "None by default for this console: add its file types below."
+msgstr "None by default for this console: add its file types below."
+
+#: src/features/emulation/EmulationPage.tsx:224
+msgid "Not a known emulator yet: say which console it emulates."
+msgstr "Not a known emulator yet: say which console it emulates."
+
 #: src/features/updates/UpdatesSection.tsx:50
 msgid "Not checked yet"
 msgstr "Not checked yet"
@@ -2413,7 +2620,7 @@ msgid "Not connected."
 msgstr "Not connected."
 
 #: src/features/onboarding/OnboardingParts.tsx:139
-#: src/features/settings/SettingsPage.tsx:201
+#: src/features/settings/SettingsPage.tsx:208
 msgid "Not found"
 msgstr "Not found"
 
@@ -2422,12 +2629,16 @@ msgid "Not in Google Drive"
 msgstr "Not in Google Drive"
 
 #: src/components/game/GameCard.tsx:37
-#: src/components/game/GameCard.tsx:84
+#: src/components/game/GameCard.tsx:85
 #: src/features/console/components/FilterChips.tsx:23
 #: src/features/game-details/GameHero.tsx:109
-#: src/features/library/LibraryToolbar.tsx:56
 msgid "Not installed"
 msgstr "Not installed"
+
+#. placeholder {0}: installCounts["not-installed"]
+#: src/features/library/LibraryToolbar.tsx:63
+msgid "Not installed ({0})"
+msgstr "Not installed ({0})"
 
 #: src/features/console/components/GameInfo.tsx:40
 msgid "Not installed on this PC"
@@ -2472,6 +2683,10 @@ msgstr "Nothing found. Add the save folder yourself if you know where the game k
 msgid "Nothing in that folder is deleted."
 msgstr "Nothing in that folder is deleted."
 
+#: src/features/emulation/EmulatorDialogs.tsx:256
+msgid "Nothing is deleted from your disk."
+msgstr "Nothing is deleted from your disk."
+
 #: src/features/cloud/TransferList.tsx:68
 msgid "Nothing is waiting to upload. New snapshots appear here while they are copied to Drive."
 msgstr "Nothing is waiting to upload. New snapshots appear here while they are copied to Drive."
@@ -2504,6 +2719,10 @@ msgstr "Nothing was restored"
 msgid "Notifications"
 msgstr "Notifications"
 
+#: src/features/emulation/EmulationPage.tsx:281
+msgid "Now add the folder that holds its games."
+msgstr "Now add the folder that holds its games."
+
 #: src/features/cloud/AdvancedClient.tsx:67
 msgid "OAuth client id"
 msgstr "OAuth client id"
@@ -2533,7 +2752,7 @@ msgstr "Older automatic snapshots are removed from Google Drive too, so it never
 msgid "Oldest auto snapshots are removed first."
 msgstr "Oldest auto snapshots are removed first."
 
-#: src/features/settings/SettingsPage.tsx:208
+#: src/features/settings/SettingsPage.tsx:215
 msgid "On demand"
 msgstr "On demand"
 
@@ -2588,14 +2807,18 @@ msgid "Only you can remove a snapshot you named or pinned yourself."
 msgstr "Only you can remove a snapshot you named or pinned yourself."
 
 #: src/features/console/components/HintBar.tsx:29
-#: src/features/settings/BackupSection.tsx:119
+#: src/features/settings/BackupSection.tsx:114
 msgid "Open"
 msgstr "Open"
 
 #: src/features/saves/CreateSnapshotDialog.tsx:245
-#: src/features/settings/SettingsPage.tsx:231
+#: src/features/settings/SettingsPage.tsx:238
 msgid "Open Cloud Storage"
 msgstr "Open Cloud Storage"
+
+#: src/features/settings/SettingsPage.tsx:177
+msgid "Open Emulation"
+msgstr "Open Emulation"
 
 #: src/features/settings/StoreSignInDialog.tsx:133
 msgid "Open Epic Games"
@@ -2658,7 +2881,7 @@ msgstr "Open this interface as soon as L8Play starts"
 
 #. placeholder {0}: game.title
 #: src/features/console/core/use-console-play.ts:28
-#: src/features/library/use-game-actions.ts:38
+#: src/features/library/use-game-actions.ts:39
 msgid "Opening the installer for {0}"
 msgstr "Opening the installer for {0}"
 
@@ -2668,13 +2891,17 @@ msgstr "Opening the installer for {0}"
 msgid "Opens {0} on a search for “{1}”. You must own the game there."
 msgstr "Opens {0} on a search for “{1}”. You must own the game there."
 
-#: src/features/settings/SettingsPage.tsx:110
+#: src/features/settings/SettingsPage.tsx:109
 msgid "Opens console mode full screen as soon as L8Play starts. With \"Start with Windows\", the window stays visible instead of hiding in the notification area."
 msgstr "Opens console mode full screen as soon as L8Play starts. With \"Start with Windows\", the window stays visible instead of hiding in the notification area."
 
 #: src/features/console/views/CloudView.tsx:85
 msgid "Opens your browser to sign in. L8Play only sees the files it creates."
 msgstr "Opens your browser to sign in. L8Play only sees the files it creates."
+
+#: src/features/emulation/EmulatorDialogs.tsx:127
+msgid "optional"
+msgstr "optional"
 
 #: src/features/saves/CreateSnapshotDialog.tsx:187
 msgid "Optional"
@@ -2688,11 +2915,19 @@ msgstr "Optional and free. It adds covers, heroes and logos for Epic and standal
 msgid "Optional: lets Steam list your games to this app."
 msgstr "Optional: lets Steam list your games to this app."
 
+#: src/components/game/PlatformTag.tsx:92
+msgid "Other"
+msgstr "Other"
+
+#: src/features/emulation/EmulatorDialogs.tsx:126
+msgid "Other file types"
+msgstr "Other file types"
+
 #: src/features/cloud/StoragePanels.tsx:78
 msgid "Other files"
 msgstr "Other files"
 
-#: src/features/settings/SettingsPage.tsx:174
+#: src/features/settings/SettingsPage.tsx:182
 msgid "Other games"
 msgstr "Other games"
 
@@ -2746,7 +2981,7 @@ msgstr "PC"
 msgid "PC and Drive"
 msgstr "PC and Drive"
 
-#: src/features/settings/SettingsPage.tsx:206
+#: src/features/settings/SettingsPage.tsx:213
 msgid "PCGamingWiki and local search"
 msgstr "PCGamingWiki and local search"
 
@@ -2772,6 +3007,8 @@ msgstr "Pick the folder that holds your games. L8Play lists each game’s progra
 
 #: src/components/game/GameRow.tsx:92
 #: src/features/game-details/GameOverview.tsx:56
+#: src/features/library/LibraryToolbar.tsx:92
+#: src/features/library/LibraryToolbar.tsx:93
 msgid "Platform"
 msgstr "Platform"
 
@@ -2816,7 +3053,7 @@ msgstr "Playing now"
 #: src/components/game/GameRow.tsx:92
 #: src/features/cloud/ConflictDialog.tsx:60
 #: src/features/game-details/GameOverview.tsx:57
-#: src/features/library/LibraryToolbar.tsx:65
+#: src/features/library/LibraryToolbar.tsx:77
 #: src/features/save-manager/SnapshotDetailPanel.tsx:64
 msgid "Playtime"
 msgstr "Playtime"
@@ -2841,10 +3078,15 @@ msgstr "Previous page"
 msgid "Problem? Paste a code instead"
 msgstr "Problem? Paste a code instead"
 
+#: src/features/emulation/EmulationPage.tsx:209
+msgid "Program not found"
+msgstr "Program not found"
+
 #: src/features/library/AddGameDialogs.tsx:65
 msgid "Program to launch"
 msgstr "Program to launch"
 
+#: src/features/emulation/EmulationPage.tsx:55
 #: src/features/game-details/InstallSavesGame.tsx:54
 #: src/features/library/use-library-flows.ts:73
 msgid "Programs"
@@ -2879,7 +3121,7 @@ msgstr "protected."
 msgid "Published"
 msgstr "Published"
 
-#: src/features/settings/RemovedGamesBlock.tsx:47
+#: src/features/trash/RemovedGamesBlock.tsx:51
 msgid "Put back"
 msgstr "Put back"
 
@@ -2938,9 +3180,13 @@ msgstr "Recent snapshots"
 
 #: src/features/dashboard/DashboardPage.tsx:137
 #: src/features/dashboard/HeroCard.tsx:73
-#: src/features/library/LibraryToolbar.tsx:63
+#: src/features/library/LibraryToolbar.tsx:75
 msgid "Recently played"
 msgstr "Recently played"
+
+#: src/features/emulation/EmulationPage.tsx:337
+msgid "Recognised with their best launch options: {names}. Any other emulator can be added too: L8Play then opens each game by giving it the game file."
+msgstr "Recognised with their best launch options: {names}. Any other emulator can be added too: L8Play then opens each game by giving it the game file."
 
 #: src/features/saves/CreateSnapshotDialog.tsx:205
 msgid "Recommended"
@@ -2954,9 +3200,15 @@ msgstr "Release year"
 msgid "Released"
 msgstr "Released"
 
+#: src/features/emulation/EmulatorDialogs.tsx:247
 #: src/features/library/RemoveGameDialog.tsx:81
 msgid "Remove"
 msgstr "Remove"
+
+#. placeholder {0}: emulator.name
+#: src/features/emulation/EmulationPage.tsx:239
+msgid "Remove {0}"
+msgstr "Remove {0}"
 
 #. placeholder {0}: game.title
 #: src/components/game/GameCard.tsx:68
@@ -2967,6 +3219,11 @@ msgstr "Remove {0} from favourites"
 #: src/features/library/RemoveGameDialog.tsx:61
 msgid "Remove {0} from your library?"
 msgstr "Remove {0} from your library?"
+
+#. placeholder {0}: target.name
+#: src/features/emulation/EmulatorDialogs.tsx:234
+msgid "Remove {0}?"
+msgstr "Remove {0}?"
 
 #: src/features/console/views/GamePanel.tsx:84
 #: src/features/game-details/GameHero.tsx:162
@@ -2982,7 +3239,15 @@ msgstr "Remove from library"
 msgid "Remove the key"
 msgstr "Remove the key"
 
-#: src/features/settings/RemovedGamesBlock.tsx:30
+#: src/features/emulation/EmulationPage.tsx:170
+msgid "Remove this folder"
+msgstr "Remove this folder"
+
+#: src/features/emulation/EmulatorDialogs.tsx:234
+msgid "Remove this game folder?"
+msgstr "Remove this game folder?"
+
+#: src/features/trash/RemovedGamesBlock.tsx:29
 msgid "Removed games"
 msgstr "Removed games"
 
@@ -3086,12 +3351,16 @@ msgstr "Rosé (light)"
 msgid "Run detection or add the folder yourself."
 msgstr "Run detection or add the folder yourself."
 
-#: src/components/game/GameCard.tsx:89
+#: src/components/game/GameCard.tsx:90
 #: src/components/shell/QuickRail.tsx:115
 #: src/features/console/components/GameInfo.tsx:74
 #: src/features/console/views/GamePanel.tsx:75
 msgid "Running"
 msgstr "Running"
+
+#: src/features/emulation/EmulationPage.tsx:218
+msgid "Runs: {systems}"
+msgstr "Runs: {systems}"
 
 #: src/features/save-manager/SaveManagerPage.tsx:196
 #: src/features/saves/GameSavesPanel.tsx:87
@@ -3116,6 +3385,7 @@ msgstr "Same as this PC"
 msgid "Same game as another folder: their snapshots will be joined."
 msgstr "Same game as another folder: their snapshots will be joined."
 
+#: src/features/emulation/EmulatorDialogs.tsx:196
 #: src/features/game-details/PropertiesPanel.tsx:80
 msgid "Save"
 msgstr "Save"
@@ -3128,7 +3398,7 @@ msgstr "Save backed up"
 msgid "Save backed up before launch"
 msgstr "Save backed up before launch"
 
-#: src/features/settings/SettingsPage.tsx:284
+#: src/features/settings/SettingsPage.tsx:291
 msgid "Save Detection"
 msgstr "Save Detection"
 
@@ -3174,7 +3444,7 @@ msgstr "Save location"
 msgid "Save locations"
 msgstr "Save locations"
 
-#: src/components/shell/NavRail.tsx:78
+#: src/components/shell/NavRail.tsx:82
 #: src/features/dashboard/dashboard-sections.tsx:73
 #: src/features/dashboard/dashboard-sections.tsx:163
 #: src/features/save-manager/SaveManagerPage.tsx:139
@@ -3189,9 +3459,13 @@ msgstr "Save my client"
 msgid "Save protection"
 msgstr "Save protection"
 
-#: src/features/settings/SettingsPage.tsx:267
+#: src/features/settings/SettingsPage.tsx:274
 msgid "Save-location knowledge comes from the Ludusavi manifest and PCGamingWiki (CC BY-NC-SA 3.0)."
 msgstr "Save-location knowledge comes from the Ludusavi manifest and PCGamingWiki (CC BY-NC-SA 3.0)."
+
+#: src/features/emulation/EmulatorDialogs.tsx:196
+msgid "Save: {pickedName}"
+msgstr "Save: {pickedName}"
 
 #: src/features/cloud/ConflictDialog.tsx:56
 msgid "Saved"
@@ -3222,10 +3496,9 @@ msgid "Saves joined to {0}"
 msgstr "Saves joined to {0}"
 
 #: src/components/game/GameCard.tsx:35
-#: src/components/game/GameCard.tsx:84
+#: src/components/game/GameCard.tsx:85
 #: src/components/game/GameRow.tsx:51
 #: src/features/console/components/FilterChips.tsx:24
-#: src/features/library/LibraryToolbar.tsx:59
 msgid "Saves only"
 msgstr "Saves only"
 
@@ -3242,6 +3515,11 @@ msgstr "Saves only · 1 snapshot"
 msgid "Saves only · not installed"
 msgstr "Saves only · not installed"
 
+#. placeholder {0}: installCounts["saves-only"]
+#: src/features/library/LibraryToolbar.tsx:66
+msgid "Saves only ({0})"
+msgstr "Saves only ({0})"
+
 #: src/features/game-details/PropertiesPanel.tsx:80
 msgid "Saving…"
 msgstr "Saving…"
@@ -3256,7 +3534,7 @@ msgstr "Scan finished"
 
 #: src/features/library/LibraryPage.tsx:58
 #: src/features/library/LibraryPage.tsx:118
-#: src/features/settings/SettingsPage.tsx:146
+#: src/features/settings/SettingsPage.tsx:145
 msgid "Scan libraries"
 msgstr "Scan libraries"
 
@@ -3281,7 +3559,7 @@ msgstr "Scanning…"
 msgid "Scheduled"
 msgstr "Scheduled"
 
-#: src/features/settings/SettingsPage.tsx:247
+#: src/features/settings/SettingsPage.tsx:254
 msgid "Schema version"
 msgstr "Schema version"
 
@@ -3345,16 +3623,16 @@ msgstr "Set up Google Drive"
 msgid "Set up SteamGridDB"
 msgstr "Set up SteamGridDB"
 
-#: src/components/shell/NavRail.tsx:82
+#: src/components/shell/NavRail.tsx:86
 #: src/features/console/components/ConsoleTopBar.tsx:26
 #: src/features/console/components/modals/QuickMenu.tsx:17
 #: src/features/console/views/SettingsView.tsx:88
 #: src/features/console/views/SettingsView.tsx:89
-#: src/features/settings/SettingsPage.tsx:294
+#: src/features/settings/SettingsPage.tsx:301
 msgid "Settings"
 msgstr "Settings"
 
-#: src/features/settings/SettingsPage.tsx:296
+#: src/features/settings/SettingsPage.tsx:303
 msgid "Settings sections"
 msgstr "Settings sections"
 
@@ -3362,6 +3640,8 @@ msgstr "Settings sections"
 msgid "Setup steps"
 msgstr "Setup steps"
 
+#: src/features/library/LibraryToolbar.tsx:99
+#: src/features/library/LibraryToolbar.tsx:100
 #: src/features/saves/GameSavesPanel.tsx:80
 msgid "Show"
 msgstr "Show"
@@ -3379,7 +3659,7 @@ msgstr "Show 1 hidden conflict"
 msgid "Show game {0} of {pages}"
 msgstr "Show game {0} of {pages}"
 
-#: src/features/settings/SettingsPage.tsx:151
+#: src/features/settings/SettingsPage.tsx:150
 msgid "Show games I own but haven’t installed"
 msgstr "Show games I own but haven’t installed"
 
@@ -3391,7 +3671,7 @@ msgstr "Show in Explorer"
 msgid "Show in folder"
 msgstr "Show in folder"
 
-#: src/features/settings/SettingsPage.tsx:264
+#: src/features/settings/SettingsPage.tsx:271
 msgid "Show the welcome tour again"
 msgstr "Show the welcome tour again"
 
@@ -3426,7 +3706,7 @@ msgstr "Sign-in currently uses your own Google client."
 msgid "Sign-in needed"
 msgstr "Sign-in needed"
 
-#: src/features/settings/SettingsPage.tsx:228
+#: src/features/settings/SettingsPage.tsx:235
 msgid "Sign-in, storage, the sync queue and conflicts are on the Cloud Storage page."
 msgstr "Sign-in, storage, the sync queue and conflicts are on the Cloud Storage page."
 
@@ -3563,8 +3843,8 @@ msgstr "Some libraries could not be read"
 msgid "Something went wrong. Check the log file for details."
 msgstr "Something went wrong. Check the log file for details."
 
-#: src/features/library/LibraryToolbar.tsx:115
-#: src/features/library/LibraryToolbar.tsx:116
+#: src/features/library/LibraryToolbar.tsx:107
+#: src/features/library/LibraryToolbar.tsx:108
 msgid "Sort"
 msgstr "Sort"
 
@@ -3580,23 +3860,23 @@ msgstr "Source"
 msgid "Split by sub-folder"
 msgstr "Split by sub-folder"
 
-#: src/components/game/PlatformTag.tsx:18
+#: src/components/game/PlatformTag.tsx:21
 msgid "Standalone"
 msgstr "Standalone"
 
 #: src/features/console/views/use-settings-rows.ts:81
-#: src/features/settings/SettingsPage.tsx:109
+#: src/features/settings/SettingsPage.tsx:108
 msgid "Start in console mode"
 msgstr "Start in console mode"
 
 #: src/features/onboarding/OnboardingDialog.tsx:263
-#: src/features/settings/SettingsPage.tsx:103
+#: src/features/settings/SettingsPage.tsx:102
 msgid "Start with Windows"
 msgstr "Start with Windows"
 
 #. placeholder {0}: game.title
 #: src/features/console/core/use-console-play.ts:28
-#: src/features/library/use-game-actions.ts:38
+#: src/features/library/use-game-actions.ts:39
 msgid "Starting {0}"
 msgstr "Starting {0}"
 
@@ -3604,7 +3884,7 @@ msgstr "Starting {0}"
 msgid "Starts hidden in the notification area when you sign in."
 msgstr "Starts hidden in the notification area when you sign in."
 
-#: src/features/settings/SettingsPage.tsx:104
+#: src/features/settings/SettingsPage.tsx:103
 msgid "Starts hidden in the notification area when you sign in. No administrator rights needed."
 msgstr "Starts hidden in the notification area when you sign in. No administrator rights needed."
 
@@ -3659,7 +3939,7 @@ msgstr "Steam, Epic Games, Xbox and GOG installations are detected automatically
 msgid "Steam, Epic, Xbox and GOG games are found automatically. Use this for any other game."
 msgstr "Steam, Epic, Xbox and GOG games are found automatically. Use this for any other game."
 
-#: src/features/settings/SettingsPage.tsx:157
+#: src/features/settings/SettingsPage.tsx:156
 msgid "Steam’s profile page could not be read just now. Scan again later."
 msgstr "Steam’s profile page could not be read just now. Scan again later."
 
@@ -3800,7 +4080,11 @@ msgstr "Syncing {active}"
 msgid "Syncing…"
 msgstr "Syncing…"
 
-#: src/features/settings/SettingsPage.tsx:116
+#: src/features/emulation/EmulatorDialogs.tsx:108
+msgid "System"
+msgstr "System"
+
+#: src/features/settings/SettingsPage.tsx:115
 msgid "Tells you about problems that need attention (a failed backup, a save conflict, a Drive sign-in) while the window is hidden."
 msgstr "Tells you about problems that need attention (a failed backup, a save conflict, a Drive sign-in) while the window is hidden."
 
@@ -3837,6 +4121,10 @@ msgstr "The client was not saved"
 msgid "The conflict was not resolved"
 msgstr "The conflict was not resolved"
 
+#: src/features/emulation/EmulationPage.tsx:110
+msgid "The console could not be saved"
+msgstr "The console could not be saved"
+
 #: src/features/saves/DeleteSnapshotDialog.tsx:105
 msgid "The copy in Google Drive stays, so you can still restore it later."
 msgstr "The copy in Google Drive stays, so you can still restore it later."
@@ -3862,19 +4150,24 @@ msgid "The Drive save stays in your Drive as a conflict copy you can restore lat
 msgstr "The Drive save stays in your Drive as a conflict copy you can restore later."
 
 #: src/features/console/core/use-console-play.ts:58
-#: src/features/library/use-game-actions.ts:51
+#: src/features/library/use-game-actions.ts:52
 msgid "The favourite could not be saved"
 msgstr "The favourite could not be saved"
 
 #: src/features/artwork/ArtworkDialog.tsx:117
+#: src/features/emulation/EmulationPage.tsx:60
 #: src/features/game-details/InstallSavesGame.tsx:58
 #: src/features/library/use-library-flows.ts:77
 msgid "The file picker could not be opened"
 msgstr "The file picker could not be opened"
 
-#: src/features/settings/SettingsPage.tsx:196
+#: src/features/settings/SettingsPage.tsx:203
 msgid "The first place L8Play looks for where a game keeps its saves. It runs from the bundled Ludusavi tool and downloads the free community manifest."
 msgstr "The first place L8Play looks for where a game keeps its saves. It runs from the bundled Ludusavi tool and downloads the free community manifest."
+
+#: src/features/emulation/EmulationPage.tsx:94
+msgid "The folder could not be added"
+msgstr "The folder could not be added"
 
 #: src/features/saves-import/ImportSavesDialogs.tsx:68
 msgid "The folder could not be read"
@@ -3938,11 +4231,11 @@ msgstr "The image was not applied"
 msgid "The image was not used"
 msgstr "The image was not used"
 
-#: src/features/library/use-game-actions.ts:57
+#: src/features/library/use-game-actions.ts:58
 msgid "The install folder could not be opened"
 msgstr "The install folder could not be opened"
 
-#: src/features/library/use-game-actions.ts:41
+#: src/features/library/use-game-actions.ts:42
 msgid "The installation continues {via}."
 msgstr "The installation continues {via}."
 
@@ -4036,6 +4329,10 @@ msgstr "The store could not be opened"
 msgid "The store no longer accepts the saved sign-in."
 msgstr "The store no longer accepts the saved sign-in."
 
+#: src/features/trash/RemovedGamesBlock.tsx:33
+msgid "The trash is empty"
+msgstr "The trash is empty"
+
 #: src/features/updates/UpdatesSection.tsx:77
 msgid "The update check failed"
 msgstr "The update check failed"
@@ -4053,8 +4350,8 @@ msgid "The version you don’t use is kept as a snapshot."
 msgstr "The version you don’t use is kept as a snapshot."
 
 #: src/features/console/views/use-settings-rows.ts:102
-#: src/features/settings/SettingsPage.tsx:57
-#: src/features/settings/SettingsPage.tsx:61
+#: src/features/settings/SettingsPage.tsx:56
+#: src/features/settings/SettingsPage.tsx:60
 msgid "Theme"
 msgstr "Theme"
 
@@ -4062,13 +4359,14 @@ msgstr "Theme"
 msgid "These folders exist on this PC and look like this game’s saves. Check the evidence, then add the ones that are right. Nothing is backed up until you do."
 msgstr "These folders exist on this PC and look like this game’s saves. Check the evidence, then add the ones that are right. Nothing is backed up until you do."
 
-#: src/features/settings/RemovedGamesBlock.tsx:32
-msgid "These games were removed from your library. Scans don’t add them back; their saves and snapshots are kept."
-msgstr "These games were removed from your library. Scans don’t add them back; their saves and snapshots are kept."
-
 #: src/features/game-details/InstallSavesGame.tsx:87
 msgid "These saves are kept, but the game itself is not on this PC. Install it from a store you own it on, or link it to a copy you already have."
 msgstr "These saves are kept, but the game itself is not on this PC. Install it from a store you own it on, or link it to a copy you already have."
+
+#. placeholder {0}: emulator.name
+#: src/features/emulation/EmulationPage.tsx:91
+msgid "They are in your library and start straight into the game through {0}."
+msgstr "They are in your library and start straight into the game through {0}."
 
 #: src/features/saves-import/ImportSavesDialogs.tsx:408
 msgid "They are now in your library."
@@ -4077,6 +4375,10 @@ msgstr "They are now in your library."
 #: src/features/cloud/AdvancedClient.tsx:52
 msgid "This build of L8Play has no built-in Google client: create your own free Google Cloud project and add its client below."
 msgstr "This build of L8Play has no built-in Google client: create your own free Google Cloud project and add its client below."
+
+#: src/features/emulation/EmulationPage.tsx:287
+msgid "This emulator could not be added"
+msgstr "This emulator could not be added"
 
 #: src/features/settings/BackupSection.tsx:45
 msgid "This folder can’t be used"
@@ -4148,6 +4450,10 @@ msgstr "through GOG Galaxy"
 msgid "Through GOG Galaxy"
 msgstr "Through GOG Galaxy"
 
+#: src/features/library/use-game-actions.ts:35
+msgid "through its emulator"
+msgstr "through its emulator"
+
 #: src/features/library/use-game-actions.ts:30
 msgid "through Steam"
 msgstr "through Steam"
@@ -4166,7 +4472,7 @@ msgstr "through the Xbox app"
 msgid "Title"
 msgstr "Title"
 
-#: src/features/library/LibraryToolbar.tsx:64
+#: src/features/library/LibraryToolbar.tsx:76
 msgid "Title A–Z"
 msgstr "Title A–Z"
 
@@ -4177,6 +4483,11 @@ msgstr "Today"
 #: src/features/cloud/TransferList.tsx:57
 msgid "Transfers"
 msgstr "Transfers"
+
+#: src/components/shell/NavRail.tsx:107
+#: src/features/trash/TrashPage.tsx:15
+msgid "Trash"
+msgstr "Trash"
 
 #: src/features/library/LibraryPage.tsx:99
 msgid "Try again"
@@ -4198,6 +4509,10 @@ msgstr "Two different saves found"
 #: src/features/console/components/modals/SnapshotDetailModal.tsx:36
 msgid "Type"
 msgstr "Type"
+
+#: src/features/emulation/EmulatorDialogs.tsx:206
+msgid "Type a console or a maker: Switch, Nintendo, PlayStation…"
+msgstr "Type a console or a maker: Switch, Nintendo, PlayStation…"
 
 #: src/features/library/AddGameDialogs.tsx:167
 msgid "Untick the ones you don’t want, and choose which program starts each game. Games already in your library are not listed."
@@ -4221,7 +4536,7 @@ msgstr "Update available"
 msgid "Update now"
 msgstr "Update now"
 
-#: src/features/settings/SettingsPage.tsx:288
+#: src/features/settings/SettingsPage.tsx:295
 msgid "Updates"
 msgstr "Updates"
 
@@ -4244,7 +4559,7 @@ msgstr "Upload new snapshots and look for ones from other PCs"
 msgid "Upload pending"
 msgstr "Upload pending"
 
-#: src/features/settings/SettingsPage.tsx:221
+#: src/features/settings/SettingsPage.tsx:228
 msgid "Upload snapshots automatically"
 msgstr "Upload snapshots automatically"
 
@@ -4342,11 +4657,11 @@ msgstr "Verification failed"
 msgid "Verified"
 msgstr "Verified"
 
-#: src/features/settings/BackupSection.tsx:126
+#: src/features/settings/BackupSection.tsx:127
 msgid "Verify every snapshot"
 msgstr "Verify every snapshot"
 
-#: src/features/settings/SettingsPage.tsx:245
+#: src/features/settings/SettingsPage.tsx:252
 msgid "Version"
 msgstr "Version"
 
@@ -4360,7 +4675,7 @@ msgstr "Version {0}"
 msgid "Version {0} is ready. L8Play will restart."
 msgstr "Version {0} is ready. L8Play will restart."
 
-#: src/features/library/LibraryToolbar.tsx:122
+#: src/features/library/LibraryToolbar.tsx:114
 msgid "View"
 msgstr "View"
 
@@ -4420,11 +4735,21 @@ msgstr "When a game closes"
 msgid "Where are your games?"
 msgstr "Where are your games?"
 
+#. placeholder {0}: emulator.name
+#: src/features/emulation/EmulatorDialogs.tsx:177
+msgid "Which console does {0} emulate?"
+msgstr "Which console does {0} emulate?"
+
+#. placeholder {0}: emulator.name
+#: src/features/emulation/EmulatorDialogs.tsx:69
+msgid "Which system are the games in this folder for? {0} starts each one with the matching core."
+msgstr "Which system are the games in this folder for? {0} starts each one with the matching core."
+
 #: src/features/saves/snapshot-labels.ts:29
 msgid "While playing"
 msgstr "While playing"
 
-#: src/features/settings/SettingsPage.tsx:115
+#: src/features/settings/SettingsPage.tsx:114
 msgid "Windows notifications"
 msgstr "Windows notifications"
 
@@ -4486,6 +4811,10 @@ msgstr "Your current save is copied to a safety snapshot first, then replaced by
 msgid "Your current save is not affected. This can’t be undone."
 msgstr "Your current save is not affected. This can’t be undone."
 
+#: src/features/emulation/EmulationPage.tsx:317
+msgid "Your emulators"
+msgstr "Your emulators"
+
 #: src/features/onboarding/OnboardingDialog.tsx:105
 msgid "Your entire gaming world."
 msgstr "Your entire gaming world."
@@ -4534,6 +4863,6 @@ msgstr "Your saves are ready to review"
 msgid "Your saves were imported"
 msgstr "Your saves were imported"
 
-#: src/features/settings/SettingsPage.tsx:155
+#: src/features/settings/SettingsPage.tsx:154
 msgid "Your Steam profile’s game details are private: set them to public to list owned games."
 msgstr "Your Steam profile’s game details are private: set them to public to list owned games."
