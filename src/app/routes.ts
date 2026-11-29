@@ -6,4 +6,5 @@ export const ROUTES = {
   saves: "/saves",
   cloud: "/cloud",
   settings: "/settings",
+  trash: "/trash",
 } as const;

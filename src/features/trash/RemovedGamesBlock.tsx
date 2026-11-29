@@ -13,7 +13,6 @@ export function RemovedGamesBlock() {
   const hidden = useHiddenGames();
   const restore = useRestoreGame();
   const games = hidden.data ?? [];
-  if (games.length === 0) return null;
 
   const putBack = (gameId: number, title: string) =>
     restore.mutate(gameId, {
@@ -28,12 +27,17 @@ export function RemovedGamesBlock() {
 
   return (
     <SettingGroup title={t`Removed games`}>
-      <p className="st-store-intro">
-        {t`These games were removed from your library. Scans don’t add them back; their saves and snapshots are kept.`}
-      </p>
+      {games.length === 0 && !hidden.isPending ? (
+        <div className="st-row">
+          <div className="grow">
+            <div className="t">{t`The trash is empty`}</div>
+            <div className="d">{t`A game you remove from your library lands here, so you can put it back.`}</div>
+          </div>
+        </div>
+      ) : null}
       {games.map((game) => (
         <div key={game.id} className="st-row" role="group" aria-label={game.title}>
-          <PlatformTag platform={game.platform} />
+          <PlatformTag platform={game.platform} system={game.system} />
           <div className="grow">
             <div className="t">{game.title}</div>
           </div>

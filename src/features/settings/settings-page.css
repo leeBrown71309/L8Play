@@ -231,7 +231,7 @@
     align-items: center;
     gap: 10px;
   }
-  /* Pages outside Settings that reuse its cards (Emulation): nothing sits beside it, so the cards
+  /* Pages outside Settings that reuse its cards (Emulation, Trash): nothing sits beside them, so the cards
      take the page's whole width. */
   .st-page {
     width: 100%;

@@ -7,7 +7,7 @@ import { DsIcon, type DsIconName } from "@/components/ds/ds-icon";
 import { Mark } from "@/components/shell/Mark";
 import { useCloudSummary } from "@/components/shell/use-cloud-summary";
 import { useAddGameFlow } from "@/features/library/use-library-flows";
-import { useGames } from "@/features/library/use-library";
+import { useGames, useHiddenGames } from "@/features/library/use-library";
 import { useSaveStatuses } from "@/features/saves/use-saves";
 import { isUpdatePending, useAppUpdatePhase } from "@/features/updates/use-app-update";
 import { cn } from "@/lib/cn";
@@ -51,12 +51,13 @@ interface NavRailProps {
   onToggle: () => void;
 }
 
-/** Floating navigation rail (`l8-rail`): mark, six sections, open/close toggle, "Add a game". */
+/** Floating navigation rail (`l8-rail`): mark, six sections, the trash, open/close toggle, "Add a game". */
 export function NavRail({ expanded, onToggle }: NavRailProps) {
   const { t } = useLingui();
   const games = useGames().data;
   const gameCount = games?.length;
   const emulatedCount = games ? games.filter((game) => game.platform === "emulated").length || undefined : undefined;
+  const removedCount = useHiddenGames().data?.length || undefined;
   const snapshotCount = useSaveStatuses().data?.reduce((sum, status) => sum + status.snapshotCount, 0);
   const cloud = useCloudSummary();
   const updatePhase = useAppUpdatePhase();
@@ -103,6 +104,7 @@ export function NavRail({ expanded, onToggle }: NavRailProps) {
         ))}
       </div>
       <div className="l8-rail-foot flex flex-col gap-4">
+        <RailLink item={{ to: ROUTES.trash, label: t`Trash`, shortcut: "Ctrl+7", icon: "trash", count: removedCount }} />
         <button
           type="button"
           className="l8-railbtn"

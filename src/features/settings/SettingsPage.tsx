@@ -11,7 +11,6 @@ import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/segmented";
 import { useGames } from "@/features/library/use-library";
 import { useAddGameFlow, useScanFlow } from "@/features/library/use-library-flows";
-import { RemovedGamesBlock } from "@/features/settings/RemovedGamesBlock";
 import { SteamKeyBlock } from "@/features/settings/SteamKeyBlock";
 import { StoreAccountsBlock } from "@/features/settings/StoreAccountsBlock";
 import { useOwnedLibraryStatus } from "@/features/settings/use-owned-library";
@@ -190,7 +189,6 @@ function LibrariesSection() {
         />
       </SettingGroup>
       <StoreAccountsBlock onSetUpSteam={showSteamSetup} />
-      <RemovedGamesBlock />
     </>
   );
 }
