@@ -1,13 +1,11 @@
-L8Play 0.2.1 makes console mode work better with the games you launch, and gives your saves more ways in and out.
+L8Play 0.3.0 brings your emulated games into the library, connects your Epic Games and GOG accounts, and tidies up the library.
 
-- **Games that need administrator rights** now start through the Windows prompt instead of failing silently.
-- **Console mode steps aside while you play**: L8Play minimizes when a game starts and comes back, full screen, when you quit it. This also frees the GPU for the game.
-- **Start in console mode** (Settings › General, or the console's own settings): opens console mode as soon as L8Play starts, also when Windows launches it at sign-in.
-- **Save Manager › Actions** gathers Create snapshot, Import saves and Export all saves in one menu.
-- **Export all saves** writes every snapshot this PC holds into one zip, laid out like the Drive folder. It includes saves that were never uploaded.
-- **Search this PC for saves** (Import saves › Search this PC): finds the leftover saves of games that are no longer installed, using the Ludusavi game database. You review the list before anything is copied.
-- **Install or link a saves-only game**: its page offers to open a store search (Steam, Epic Games, GOG, Xbox) or to choose the game's executable and join the saves to it.
-- **Sync conflicts are explained**: a banner says what a conflict is and what to do, and each notice can be hidden and shown again. Both saves are always kept.
-- The dashboard keeps "Recent backups" visible on narrow windows.
+- **Emulated games**: a new Emulation page in the sidebar. Add an emulator once, then the folders that hold your games: each game appears in your library with its console (PSP, 3DS, PS2, Switch…) and starts straight into the game, full screen, without going through the emulator's game list. About twenty emulators are recognised with their best launch options (PPSSPP, RetroArch, PCSX2, DuckStation, RPCS3, shadPS4, Azahar, Dolphin, Cemu, Ryujinx, Eden, Citron, melonDS, mGBA and more).
+- **Any other emulator** can be added too: you say which console it emulates, and its games open by giving it the game file. Each folder shows the file types L8Play looks for, and you can add more (Switch 2 `.nup` and `.nx` files are already listed).
+- **Epic Games and GOG accounts** (Settings › Game libraries): connect them to list every game you own, installed or not. Epic sign-in happens on Epic's own page, any way you like (Google, Steam, console…), with nothing to copy. GOG can also be read from GOG Galaxy on this PC. Disconnecting asks for confirmation first.
+- **Remove a game from your library**: from its page. A removed game goes to the new **Trash**, at the bottom of the sidebar, where you can put it back; its saves and snapshots are kept.
+- **"Show games I own but haven't installed"** now really hides those games everywhere when it is off, for Steam, Epic and GOG.
+- **My Games** filters are now two menus: Platform and Show (installed, not installed, favourites…).
+- The dashboard's welcome card no longer cuts off its buttons, and the snapshot folder field lines up with its buttons in Settings › Backup.
 
 Update from inside the app: Settings › Updates.
