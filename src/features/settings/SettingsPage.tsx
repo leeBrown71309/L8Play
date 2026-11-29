@@ -149,7 +149,7 @@ function LibrariesSection() {
         />
         <ToggleSetting
           title={t`Show games I own but haven’t installed`}
-          description={t`Lists the games your Steam account owns, read from Steam with your own free Steam Web API key or from your public profile. Nothing is sent about you except the request itself. Epic and GOG games are listed from their store accounts below.`}
+          description={t`Lists the games your Steam, Epic and GOG accounts own that aren’t installed on this PC. When it is off, they don’t appear anywhere in L8Play. Steam’s are read with your own free Steam Web API key or from your public profile (nothing is sent about you except the request itself); Epic’s and GOG’s come from their store accounts below.`}
           note={
             settings.showOwnedNotInstalled && ownedStatus === "private"
               ? t`Your Steam profile’s game details are private: set them to public to list owned games.`

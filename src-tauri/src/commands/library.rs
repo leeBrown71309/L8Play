@@ -160,7 +160,9 @@ pub async fn get_owned_library_status(state: State<'_, AppState>) -> CommandResu
 
 #[tauri::command]
 pub async fn list_games(state: State<'_, AppState>) -> CommandResult<Vec<GameSummary>> {
-    Ok(LibraryRepository::new(&state.db).list()?)
+    // "Show games I own but haven't installed" decides whether owned-only games are in the app at all.
+    let owned = SettingsRepository::new(&state.db).load()?.show_owned_not_installed;
+    Ok(LibraryRepository::new(&state.db).list_visible(owned)?)
 }
 
 #[tauri::command]

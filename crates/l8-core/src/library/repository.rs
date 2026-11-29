@@ -441,6 +441,18 @@ impl<'db> LibraryRepository<'db> {
         self.list_where("g.is_hidden = 0")
     }
 
+    /// The games the library shows. Without `owned_not_installed`, a game that is only owned (listed from a
+    /// store account, never installed on this PC) is left out; installed, uninstalled, saves-only and
+    /// emulated games always show.
+    pub fn list_visible(&self, owned_not_installed: bool) -> CoreResult<Vec<GameSummary>> {
+        if owned_not_installed {
+            return self.list();
+        }
+        self.list_where(
+            "g.is_hidden = 0 AND (g.is_archived = 1 OR EXISTS (SELECT 1 FROM installations x WHERE x.game_id = g.id))",
+        )
+    }
+
     /// Summaries matching a fixed SQL condition (never user input), sorted by title, with local artwork.
     fn list_where(&self, condition: &'static str) -> CoreResult<Vec<GameSummary>> {
         let connection = self.db.connection()?;
@@ -1016,6 +1028,18 @@ mod tests {
         let games = repo.list()?;
         assert_eq!(games.len(), 1);
         assert_eq!((games[0].id, games[0].platform), (added.id, Platform::Gog));
+        Ok(())
+    }
+
+    #[test]
+    fn owned_only_games_can_be_left_out_of_the_library() -> CoreResult<()> {
+        let db = Database::open_in_memory()?;
+        let repo = LibraryRepository::new(&db);
+        repo.merge_discovery(Platform::Steam, &discovery(vec![steam_game("1", "Installed")]))?;
+        repo.merge_owned_steam(&[owned("2", "Owned only", None)])?;
+        assert_eq!(repo.list_visible(true)?.len(), 2);
+        let shown: Vec<String> = repo.list_visible(false)?.into_iter().map(|game| game.title).collect();
+        assert_eq!(shown, ["Installed"]);
         Ok(())
     }
 
