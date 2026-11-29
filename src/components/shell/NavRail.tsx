@@ -51,10 +51,12 @@ interface NavRailProps {
   onToggle: () => void;
 }
 
-/** Floating navigation rail (`l8-rail`): mark, five sections, open/close toggle, "Add a game". */
+/** Floating navigation rail (`l8-rail`): mark, six sections, open/close toggle, "Add a game". */
 export function NavRail({ expanded, onToggle }: NavRailProps) {
   const { t } = useLingui();
-  const gameCount = useGames().data?.length;
+  const games = useGames().data;
+  const gameCount = games?.length;
+  const emulatedCount = games ? games.filter((game) => game.platform === "emulated").length || undefined : undefined;
   const snapshotCount = useSaveStatuses().data?.reduce((sum, status) => sum + status.snapshotCount, 0);
   const cloud = useCloudSummary();
   const updatePhase = useAppUpdatePhase();
@@ -75,12 +77,13 @@ export function NavRail({ expanded, onToggle }: NavRailProps) {
   const items: NavItem[] = [
     { to: ROUTES.dashboard, label: t`Dashboard`, shortcut: "Ctrl+1", icon: "home" },
     { to: ROUTES.games, label: t`My Games`, shortcut: "Ctrl+2", icon: "gamepad", count: gameCount },
-    { to: ROUTES.saves, label: t`Save Manager`, shortcut: "Ctrl+3", icon: "snapshot", count: snapshotCount },
-    { to: ROUTES.cloud, label: t`Cloud Storage`, shortcut: "Ctrl+4", icon: "cloud", alert: cloud.attention },
+    { to: ROUTES.emulation, label: t`Emulation`, shortcut: "Ctrl+3", icon: "joystick", count: emulatedCount },
+    { to: ROUTES.saves, label: t`Save Manager`, shortcut: "Ctrl+4", icon: "snapshot", count: snapshotCount },
+    { to: ROUTES.cloud, label: t`Cloud Storage`, shortcut: "Ctrl+5", icon: "cloud", alert: cloud.attention },
     {
       to: ROUTES.settings,
       label: t`Settings`,
-      shortcut: "Ctrl+5",
+      shortcut: "Ctrl+6",
       icon: "settings",
       alert: isUpdatePending(updatePhase),
     },

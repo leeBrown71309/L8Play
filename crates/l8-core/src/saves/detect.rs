@@ -33,6 +33,11 @@ pub fn detect_save_locations(db: &Database, cli: &LudusaviCli, game_id: i64) -> 
     let summary = library.summary(game_id)?.ok_or_else(|| crate::CoreError::NotFound(format!("game {game_id}")))?;
     let repository = SaveLocationRepository::new(db);
 
+    // Ludusavi lists PC games: an emulated game's name would match its PC version's saves, which are not
+    // where the emulator keeps them.
+    if target.platform == Platform::Emulated {
+        return Ok(DetectionOutcome::Unknown { locations: repository.list(game_id)? });
+    }
     let title = match (target.platform, target.platform_game_id.as_deref()) {
         (Platform::Steam, Some(app_id)) => {
             cli.find_by_steam_id(app_id)?.map_or_else(|| cli.find_by_name(&summary.title), |found| Ok(Some(found)))?
@@ -66,7 +71,8 @@ pub fn games_needing_detection(db: &Database) -> CoreResult<Vec<i64>> {
     let connection = db.connection()?;
     let mut statement = connection.prepare(
         "SELECT DISTINCT g.id FROM games g JOIN installations i ON i.game_id = g.id AND i.is_installed = 1
-         WHERE NOT EXISTS (SELECT 1 FROM game_external_ids x WHERE x.game_id = g.id AND x.provider = ?1)",
+         WHERE g.platform_id <> 'emulated'
+           AND NOT EXISTS (SELECT 1 FROM game_external_ids x WHERE x.game_id = g.id AND x.provider = ?1)",
     )?;
     let ids = statement.query_map([LUDUSAVI_PROVIDER], |row| row.get(0))?.collect::<Result<Vec<i64>, _>>()?;
     Ok(ids)

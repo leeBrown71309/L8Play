@@ -8,6 +8,7 @@ use rusqlite::{Connection, OptionalExtension, Row, params};
 use crate::artwork::active_art_by_game;
 use crate::clock::{now_rfc3339, seconds_between};
 use crate::db::Database;
+use crate::emulation::{EmulatorLaunch, GameSystem};
 use crate::error::{CoreError, CoreResult};
 use crate::library::paths::{dunce_canonicalize, path_key};
 use crate::library::slug::{slugify, sort_title};
@@ -28,8 +29,9 @@ pub struct MergeCounts {
 /// Summary columns, in the order [`summary_from_row`] reads them.
 const SUMMARY_SELECT: &str = "
     SELECT g.id, g.title, g.platform_id, g.platform_game_id, g.is_favorite, g.last_played_at,
-           g.playtime_seconds, i.size_bytes, i.install_path, COALESCE(i.is_installed, 0), g.is_archived
+           g.playtime_seconds, i.size_bytes, i.install_path, COALESCE(i.is_installed, 0), g.is_archived, eg.system
     FROM games g
+    LEFT JOIN emulated_games eg ON eg.game_id = g.id
     LEFT JOIN installations i ON i.id = (
         SELECT id FROM installations WHERE game_id = g.id ORDER BY is_installed DESC, detected_at DESC LIMIT 1
     )";
@@ -523,36 +525,50 @@ impl<'db> LibraryRepository<'db> {
         let connection = self.db.connection()?;
         connection
             .query_row(
-                "SELECT g.platform_id, g.platform_game_id, COALESCE(i.is_installed, 0), i.executable_path, i.install_path
+                "SELECT g.platform_id, g.platform_game_id, COALESCE(i.is_installed, 0), i.executable_path, i.install_path,
+                        eg.game_id IS NOT NULL, e.profile, e.executable_path, eg.system
                  FROM games g
                  LEFT JOIN installations i ON i.id = (
                      SELECT id FROM installations WHERE game_id = g.id ORDER BY is_installed DESC, detected_at DESC LIMIT 1)
+                 LEFT JOIN emulated_games eg ON eg.game_id = g.id
+                 LEFT JOIN emulators e ON e.id = eg.emulator_id
                  WHERE g.id = ?1",
                 [game_id],
                 |row| {
                     let platform: String = row.get(0)?;
-                    Ok((platform, row.get::<_, Option<String>>(1)?, row.get::<_, bool>(2)?, row.get::<_, Option<String>>(3)?, row.get::<_, Option<String>>(4)?))
+                    let emulation = if row.get::<_, bool>(5)? {
+                        let emulator = match (row.get::<_, Option<String>>(6)?, row.get::<_, Option<String>>(7)?) {
+                            (Some(profile), Some(executable)) => Some((profile, PathBuf::from(executable))),
+                            _ => None,
+                        };
+                        let system = row.get::<_, Option<String>>(8)?.as_deref().and_then(GameSystem::from_db_id);
+                        Some(EmulatorLaunch { emulator, system })
+                    } else {
+                        None
+                    };
+                    Ok(LaunchTarget {
+                        game_id,
+                        platform: Platform::from_db_id(&platform).unwrap_or(Platform::Standalone),
+                        platform_game_id: row.get(1)?,
+                        installed: row.get(2)?,
+                        executable_path: row.get::<_, Option<String>>(3)?.map(PathBuf::from),
+                        install_path: row.get::<_, Option<String>>(4)?.map(PathBuf::from),
+                        emulation,
+                    })
                 },
             )
             .optional()?
-            .map(|(platform, platform_game_id, installed, executable, install)| LaunchTarget {
-                game_id,
-                platform: Platform::from_db_id(&platform).unwrap_or(Platform::Standalone),
-                platform_game_id,
-                installed,
-                executable_path: executable.map(PathBuf::from),
-                install_path: install.map(PathBuf::from),
-            })
             .ok_or_else(|| CoreError::NotFound(format!("game {game_id}")))
     }
 
     /// Installed games and their folders, for the process monitor.
     pub fn watched_games(&self) -> CoreResult<Vec<WatchedGame>> {
         let connection = self.db.connection()?;
-        // A removed game is no longer followed: no session, playtime or automatic snapshot.
+        // A removed game is no longer followed: no session, playtime or automatic snapshot. An emulated game
+        // is followed by the emulator process L8Play started instead: its folder holds files, not programs.
         let mut statement = connection.prepare(
             "SELECT i.game_id, i.install_path FROM installations i JOIN games g ON g.id = i.game_id
-             WHERE i.is_installed = 1 AND g.is_hidden = 0",
+             WHERE i.is_installed = 1 AND g.is_hidden = 0 AND g.platform_id <> 'emulated'",
         )?;
         let games = statement
             .query_map([], |row| {
@@ -617,6 +633,7 @@ fn summary_from_row(row: &Row<'_>) -> rusqlite::Result<GameSummary> {
         install_path: row.get(8)?,
         installed: row.get(9)?,
         archived: row.get(10)?,
+        system: row.get::<_, Option<String>>(11)?.as_deref().and_then(GameSystem::from_db_id),
     })
 }
 
@@ -653,7 +670,7 @@ fn library_root_kind(platform: Platform) -> &'static str {
     match platform {
         Platform::Steam => "steam_library",
         Platform::Epic => "epic_manifests",
-        Platform::Xbox | Platform::Gog | Platform::Standalone => "scan_folder",
+        Platform::Xbox | Platform::Gog | Platform::Standalone | Platform::Emulated => "scan_folder",
     }
 }
 
@@ -665,6 +682,7 @@ fn installation_source(platform: Platform) -> &'static str {
         Platform::Xbox => "xbox_manifest",
         Platform::Gog => "gog_registry",
         Platform::Standalone => "manual",
+        Platform::Emulated => "emulator_folder",
     }
 }
 

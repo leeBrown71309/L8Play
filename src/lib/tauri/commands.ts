@@ -15,6 +15,9 @@ import type { ConflictResolution } from "@/lib/bindings/ConflictResolution";
 import type { CreateSnapshotResult } from "@/lib/bindings/CreateSnapshotResult";
 import type { CurrentSaveState } from "@/lib/bindings/CurrentSaveState";
 import type { DetectionOutcome } from "@/lib/bindings/DetectionOutcome";
+import type { EmulatorFolderAdded } from "@/lib/bindings/EmulatorFolderAdded";
+import type { EmulatorInfo } from "@/lib/bindings/EmulatorInfo";
+import type { EmulatorProfileInfo } from "@/lib/bindings/EmulatorProfileInfo";
 import type { EpicDeviceSignIn } from "@/lib/bindings/EpicDeviceSignIn";
 import type { FindSavesOutcome } from "@/lib/bindings/FindSavesOutcome";
 import type { FolderScanReport } from "@/lib/bindings/FolderScanReport";
@@ -22,6 +25,8 @@ import type { GameDetail } from "@/lib/bindings/GameDetail";
 import type { GameRemoval } from "@/lib/bindings/GameRemoval";
 import type { GameSaveStatus } from "@/lib/bindings/GameSaveStatus";
 import type { GameSummary } from "@/lib/bindings/GameSummary";
+import type { GameSystem } from "@/lib/bindings/GameSystem";
+import type { GameSystemInfo } from "@/lib/bindings/GameSystemInfo";
 import type { ImportGameRequest } from "@/lib/bindings/ImportGameRequest";
 import type { ExportReport } from "@/lib/bindings/ExportReport";
 import type { ImportPlan } from "@/lib/bindings/ImportPlan";
@@ -74,6 +79,17 @@ export interface CommandMap {
   cancel_epic_sign_in: { args: undefined; result: null };
   connect_gog_galaxy: { args: undefined; result: StoreAccountInfo };
   disconnect_store_account: { args: { store: StoreId }; result: StoreAccountInfo };
+  list_emulators: { args: undefined; result: EmulatorInfo[] };
+  list_supported_emulators: { args: undefined; result: EmulatorProfileInfo[] };
+  add_emulator: { args: { executablePath: string }; result: EmulatorInfo };
+  remove_emulator: { args: { emulatorId: number }; result: null };
+  list_game_systems: { args: undefined; result: GameSystemInfo[] };
+  set_emulator_system: { args: { emulatorId: number; system: GameSystem }; result: EmulatorInfo };
+  add_emulator_folder: {
+    args: { emulatorId: number; folderPath: string; system: GameSystem | null; extensions: string[] };
+    result: EmulatorFolderAdded;
+  };
+  remove_emulator_folder: { args: { folderId: number }; result: null };
   add_standalone_game: { args: { executablePath: string; title: string | null }; result: GameSummary };
   scan_game_folder: { args: { folder: string }; result: FolderScanReport };
   add_games: { args: { games: NewGameInput[] }; result: AddGamesReport };
@@ -191,6 +207,20 @@ export const finishEpicSignIn = () => call("finish_epic_sign_in");
 export const cancelEpicSignIn = () => call("cancel_epic_sign_in");
 export const connectGogGalaxy = () => call("connect_gog_galaxy");
 export const disconnectStoreAccount = (store: StoreId) => call("disconnect_store_account", { store });
+export const listEmulators = () => call("list_emulators");
+export const listSupportedEmulators = () => call("list_supported_emulators");
+export const addEmulator = (executablePath: string) => call("add_emulator", { executablePath });
+export const removeEmulator = (emulatorId: number) => call("remove_emulator", { emulatorId });
+export const listGameSystems = () => call("list_game_systems");
+export const setEmulatorSystem = (emulatorId: number, system: GameSystem) =>
+  call("set_emulator_system", { emulatorId, system });
+export const addEmulatorFolder = (
+  emulatorId: number,
+  folderPath: string,
+  system: GameSystem | null,
+  extensions: string[],
+) => call("add_emulator_folder", { emulatorId, folderPath, system, extensions });
+export const removeEmulatorFolder = (folderId: number) => call("remove_emulator_folder", { folderId });
 export const addStandaloneGame = (executablePath: string, title: string | null = null) =>
   call("add_standalone_game", { executablePath, title });
 export const scanGameFolder = (folder: string) => call("scan_game_folder", { folder });

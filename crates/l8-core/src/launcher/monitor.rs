@@ -2,14 +2,25 @@
 //!
 //! A game counts as running when any process's executable lives inside its install folder.
 //! This works whether the game was started by L8Play, Steam, Epic or a desktop shortcut.
+//! An emulated game is the exception: its folder holds game files, and one emulator runs many games,
+//! so it counts as running while the emulator process L8Play started for it is alive.
 
 use std::collections::HashSet;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
-use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
+use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
 
 use crate::error::{CoreError, CoreResult};
 use crate::library::WatchedGame;
+
+/// A process L8Play started for one game (an emulator opening that game).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LaunchedProcess {
+    pub game_id: i64,
+    pub pid: u32,
+    /// Checked with the pid, so a pid Windows reuses for another program never counts.
+    pub executable: PathBuf,
+}
 
 pub struct ProcessMonitor {
     system: System,
@@ -23,7 +34,7 @@ impl ProcessMonitor {
     }
 
     /// Refreshes the process list (executable paths only — cheap) and returns running game ids.
-    pub fn running_games(&mut self, watched: &[WatchedGame]) -> HashSet<i64> {
+    pub fn running_games(&mut self, watched: &[WatchedGame], launched: &[LaunchedProcess]) -> HashSet<i64> {
         self.system.refresh_processes_specifics(
             ProcessesToUpdate::All,
             true,
@@ -31,7 +42,17 @@ impl ProcessMonitor {
         );
         let executables: Vec<String> =
             self.system.processes().values().filter_map(|process| process.exe()).map(normalize).collect();
-        match_running(&executables, watched)
+        let mut running = match_running(&executables, watched);
+        for process in launched {
+            let alive = self.system.process(Pid::from_u32(process.pid)).is_some_and(|found| {
+                // Without the right to read its path, the pid alone has to do.
+                found.exe().is_none_or(|exe| normalize(exe) == normalize(&process.executable))
+            });
+            if alive {
+                running.insert(process.game_id);
+            }
+        }
+        running
     }
 }
 

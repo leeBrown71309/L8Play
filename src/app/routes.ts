@@ -2,6 +2,7 @@
 export const ROUTES = {
   dashboard: "/",
   games: "/games",
+  emulation: "/emulation",
   saves: "/saves",
   cloud: "/cloud",
   settings: "/settings",

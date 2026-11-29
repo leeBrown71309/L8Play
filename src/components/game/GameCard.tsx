@@ -74,6 +74,7 @@ export function GameCard({ game, running, loading = false, protection, onPlay, o
           {/* The store mark is always visible; protection joins it on hover, as in the design. */}
           <PlatformTag
             platform={game.platform}
+            system={game.system}
             tone="stage"
             className="pointer-events-auto absolute bottom-2.5 left-2.5"
           />

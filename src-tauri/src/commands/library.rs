@@ -1,11 +1,13 @@
 use std::path::PathBuf;
 
 use l8_core::artwork::store::ArtworkStore;
-use l8_core::launcher::{LaunchPlan, plan_launch};
+use l8_core::emulation::EmulatorRepository;
+use l8_core::launcher::{LaunchPlan, LaunchedProcess, plan_launch};
 use l8_core::library::{
-    FolderScanReport, GameDetail, GameRemoval, GameSummary, LibraryRepository, ScanReport, scan_libraries,
-    sync_owned_steam_library,
+    FolderScanReport, GameDetail, GameRemoval, GameSummary, LibraryRepository, PlatformScan, ScanReport,
+    scan_libraries, sync_owned_steam_library,
 };
+use l8_core::platforms::Platform;
 use l8_core::platforms::epic::EpicProvider;
 use l8_core::platforms::gog::GogProvider;
 use l8_core::platforms::steam::SteamProvider;
@@ -25,15 +27,35 @@ use crate::events;
 use crate::saves_service;
 use crate::state::AppState;
 
-/// Reads the launchers' installed games (Steam, Epic, the Xbox app and GOG). A game the user already
-/// added by hand is moved to its launcher's platform. Purely local: no network.
+/// Reads the launchers' installed games (Steam, Epic, the Xbox app and GOG), then the emulators' game
+/// folders. A game the user already added by hand is moved to its launcher's platform. Purely local.
 fn run_local_scan(state: &AppState) -> CoreResult<ScanReport> {
     let _guard = state.scan_lock()?;
     let steam = SteamProvider;
     let epic = EpicProvider::from_environment();
     let xbox = XboxProvider::from_environment();
     let gog = GogProvider::from_environment();
-    scan_libraries(&state.db, &[&steam, &epic, &xbox, &gog])
+    let mut report = scan_libraries(&state.db, &[&steam, &epic, &xbox, &gog])?;
+    let emulators = EmulatorRepository::new(&state.db);
+    if emulators.has_emulators()? {
+        // Like a launcher: a failing emulator scan is reported, never fails the others.
+        let platform = Platform::Emulated;
+        match emulators.scan() {
+            Ok(scan) => {
+                report.added += scan.counts.added;
+                report.updated += scan.counts.updated;
+                report.uninstalled += scan.counts.uninstalled;
+                report.warnings.extend(scan.warnings);
+                report.platforms.push(PlatformScan { platform, found: Some(scan.found), error: None });
+                report.total = u32::try_from(LibraryRepository::new(&state.db).list()?.len()).unwrap_or(u32::MAX);
+            }
+            Err(error) => {
+                tracing::warn!(%error, "emulated games could not be scanned");
+                report.platforms.push(PlatformScan { platform, found: None, error: Some(error.to_string()) });
+            }
+        }
+    }
+    Ok(report)
 }
 
 /// The full scan (startup and the "Scan libraries" button): the local scan, then, when the setting is
@@ -248,6 +270,7 @@ pub async fn launch_game(app: AppHandle, state: State<'_, AppState>, game_id: i6
         pre_launch_snapshot(&app, game_id).await;
     }
     let plan = plan_launch(&target)?;
+    let mut process = None;
     match &plan {
         LaunchPlan::Uri(uri) => app
             .opener()
@@ -278,8 +301,18 @@ pub async fn launch_game(app: AppHandle, state: State<'_, AppState>, game_id: i6
                 }
             }
         }
+        LaunchPlan::Process { path, args, working_dir } => {
+            let child =
+                std::process::Command::new(path).args(args).current_dir(working_dir).spawn().map_err(|error| {
+                    CommandError::new(CommandErrorCode::Launch, format!("could not start {}: {error}", path.display()))
+                })?;
+            // The emulator is followed by this process: its folder runs every game it emulates.
+            process = Some(LaunchedProcess { game_id, pid: child.id(), executable: path.clone() });
+        }
     }
-    if target.installed {
+    if let Some(process) = process {
+        state.tracker()?.note_process(process);
+    } else if target.installed {
         state.tracker()?.note_launch(game_id);
     }
     tracing::info!(game_id, installed = target.installed, ?plan, "game launch requested");

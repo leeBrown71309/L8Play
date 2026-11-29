@@ -4,7 +4,7 @@ import { useNavigate } from "react-router";
 import { DsIcon } from "@/components/ds/ds-icon";
 import { Protection } from "@/components/ds/storage-tags";
 import { GameArt } from "@/components/game/GameArt";
-import { PlatformIcon, usePlatformNames } from "@/components/game/PlatformTag";
+import { PlatformIcon, useGamePlatformName } from "@/components/game/PlatformTag";
 import { Button } from "@/components/ui/button";
 import { primaryAction } from "@/features/library/game-availability";
 import type { GameProtection } from "@/features/library/game-protection";
@@ -25,7 +25,7 @@ interface GameRowProps {
 export function GameRow({ game, running, loading = false, protection, onPlay }: GameRowProps) {
   const { t, i18n } = useLingui();
   const navigate = useNavigate();
-  const platformNames = usePlatformNames();
+  const platformName = useGamePlatformName();
   const open = () => void navigate(`/games/${game.id}`);
   const action = primaryAction(game);
   return (
@@ -53,7 +53,7 @@ export function GameRow({ game, running, loading = false, protection, onPlay }: 
       </div>
       <div role="cell" className="l8-grow-cell gap-2 text-[12.5px] text-ink-muted">
         <PlatformIcon platform={game.platform} size={22} className="shrink-0 text-ink" />
-        <span className="truncate">{platformNames[game.platform] ?? game.platform}</span>
+        <span className="truncate">{platformName(game)}</span>
       </div>
       <div role="cell" className={cn("l8-grow-cell is-muted", running && "font-semibold text-flare-text")}>
         {running ? t`Playing now` : game.lastPlayedAt ? formatRelative(game.lastPlayedAt, i18n.locale) : "—"}

@@ -12,7 +12,7 @@ import type { GameSummary } from "@/lib/bindings/GameSummary";
 import type { Platform } from "@/lib/bindings/Platform";
 
 /** Chips follow the store order of the design; platforms with no game get no chip. */
-const PLATFORM_ORDER: readonly Platform[] = ["steam", "epic", "xbox", "gog", "standalone"];
+const PLATFORM_ORDER: readonly Platform[] = ["steam", "epic", "xbox", "gog", "standalone", "emulated"];
 
 /** Search, platform chips, installed / favourites filters, sort and grid/list switch. */
 export function LibraryToolbar({ games }: { games: readonly GameSummary[] }) {

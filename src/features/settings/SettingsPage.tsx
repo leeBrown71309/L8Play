@@ -171,6 +171,15 @@ function LibrariesSection() {
           </div>
         )}
         <SettingRow
+          title={t`Emulated games`}
+          description={t`Emulators and their game folders have their own page.`}
+          control={
+            <Button size="sm" asChild>
+              <Link to={ROUTES.emulation}>{t`Open Emulation`}</Link>
+            </Button>
+          }
+        />
+        <SettingRow
           title={t`Other games`}
           description={t`Add a whole folder of games, or any game by choosing its .exe file.`}
           control={

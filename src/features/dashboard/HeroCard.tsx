@@ -4,7 +4,7 @@ import { Link } from "react-router";
 
 import { DsIcon } from "@/components/ds/ds-icon";
 import { GameArt } from "@/components/game/GameArt";
-import { PlatformIcon, usePlatformNames } from "@/components/game/PlatformTag";
+import { PlatformIcon, useGamePlatformName } from "@/components/game/PlatformTag";
 import { useCrossfade } from "@/components/shell/use-crossfade";
 import { Button } from "@/components/ui/button";
 import type { GameProtection } from "@/features/library/game-protection";
@@ -41,7 +41,7 @@ export function HeroCard({
   onPauseChange,
 }: HeroCardProps) {
   const { t, i18n } = useLingui();
-  const names = usePlatformNames();
+  const platformName = useGamePlatformName();
   const { leaving } = useCrossfade<GameSummary>(game, (value) => value.id);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -94,7 +94,7 @@ export function HeroCard({
             <DsIcon name="clock" size={14} />
             {chip}
           </span>
-          <span className="l8-herocard-sq" title={names[game.platform] ?? game.platform}>
+          <span className="l8-herocard-sq" title={platformName(game)}>
             <PlatformIcon platform={game.platform} size={20} />
           </span>
           <span

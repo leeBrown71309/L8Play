@@ -2,14 +2,16 @@
 //!
 //! Steam and Epic games go through their official launchers (URI schemes) and Xbox games through
 //! their package (the Windows shell), so their DRM, cloud sync and overlays keep working and no
-//! store credential is ever needed. GOG and standalone games start their executable directly.
+//! store credential is ever needed. GOG and standalone games start their executable directly, and
+//! emulated games start their emulator straight into the game.
 
 mod monitor;
 mod sessions;
 
+use std::ffi::OsString;
 use std::path::PathBuf;
 
-pub use monitor::ProcessMonitor;
+pub use monitor::{LaunchedProcess, ProcessMonitor};
 pub use sessions::{SessionChange, SessionTracker};
 
 use crate::error::{CoreError, CoreResult};
@@ -26,6 +28,9 @@ pub enum LaunchPlan {
     AppPackage(String),
     /// Start an executable with its folder as working directory.
     Executable { path: PathBuf, working_dir: PathBuf },
+    /// Start a program with arguments (an emulator opening one game). The game is then followed through
+    /// this process, not through its folder.
+    Process { path: PathBuf, args: Vec<OsString>, working_dir: PathBuf },
 }
 
 /// Builds the launch plan for a game, or explains why it cannot be launched.
@@ -69,6 +74,7 @@ pub fn plan_launch(target: &LaunchTarget) -> CoreResult<LaunchPlan> {
             Ok(LaunchPlan::Uri(format!("goggalaxy://openGameView/{product_id}")))
         }
         Platform::Gog | Platform::Standalone => plan_executable(target),
+        Platform::Emulated => crate::emulation::plan_emulated(target),
     }
 }
 
@@ -117,6 +123,7 @@ mod tests {
             installed,
             executable_path: None,
             install_path: None,
+            emulation: None,
         }
     }
 

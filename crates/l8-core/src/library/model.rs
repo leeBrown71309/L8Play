@@ -5,6 +5,7 @@ use std::path::PathBuf;
 use serde::Serialize;
 use ts_rs::TS;
 
+use crate::emulation::{EmulatorLaunch, GameSystem};
 use crate::library::ArtworkUrls;
 use crate::platforms::Platform;
 use crate::platforms::steam_owned::OwnedLibraryStatus;
@@ -30,6 +31,8 @@ pub struct GameSummary {
     pub size_bytes: Option<i64>,
     pub install_path: Option<String>,
     pub artwork: ArtworkUrls,
+    /// The console of an emulated game.
+    pub system: Option<GameSystem>,
 }
 
 /// What removing a game from the library did.
@@ -95,6 +98,8 @@ pub struct LaunchTarget {
     pub installed: bool,
     pub executable_path: Option<PathBuf>,
     pub install_path: Option<PathBuf>,
+    /// An emulated game's emulator and system (`executable_path` is then the game file).
+    pub emulation: Option<EmulatorLaunch>,
 }
 
 /// An installed game whose processes the session monitor looks for.

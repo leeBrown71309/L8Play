@@ -19,6 +19,10 @@ export const router = createHashRouter([
         lazy: async () => ({ Component: (await import("@/features/game-details/GameDetailsPage")).GameDetailsPage }),
       },
       {
+        path: ROUTES.emulation,
+        lazy: async () => ({ Component: (await import("@/features/emulation/EmulationPage")).EmulationPage }),
+      },
+      {
         path: ROUTES.saves,
         lazy: async () => ({ Component: (await import("@/features/save-manager/SaveManagerPage")).SaveManagerPage }),
       },

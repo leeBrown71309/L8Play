@@ -3,6 +3,7 @@
 use std::collections::{HashMap, HashSet};
 
 use crate::error::CoreResult;
+use crate::launcher::LaunchedProcess;
 use crate::library::LibraryRepository;
 
 /// A game must be absent for this many consecutive samples before its session ends, so a
@@ -27,6 +28,8 @@ pub struct SessionTracker {
     active: HashMap<i64, ActiveSession>,
     /// Games launched from L8Play and not yet seen running.
     launched_by_app: HashSet<i64>,
+    /// Processes started for one game (emulators), by game id, until that game's session ends.
+    processes: HashMap<i64, LaunchedProcess>,
 }
 
 impl SessionTracker {
@@ -37,6 +40,16 @@ impl SessionTracker {
     /// Remembers that the next session of this game was started from L8Play.
     pub fn note_launch(&mut self, game_id: i64) {
         self.launched_by_app.insert(game_id);
+    }
+
+    /// Follows a game through the process started for it (an emulator), instead of through its folder.
+    pub fn note_process(&mut self, process: LaunchedProcess) {
+        self.launched_by_app.insert(process.game_id);
+        self.processes.insert(process.game_id, process);
+    }
+
+    pub fn launched_processes(&self) -> Vec<LaunchedProcess> {
+        self.processes.values().cloned().collect()
     }
 
     pub fn running(&self) -> Vec<i64> {
@@ -75,6 +88,9 @@ impl SessionTracker {
             let duration_seconds = repository.end_session(session_id)?;
             changes.push(SessionChange::Ended { game_id, duration_seconds });
         }
+        // A process that exited (or never showed up) is forgotten once its game is no longer running.
+        let active = &self.active;
+        self.processes.retain(|game_id, _| running.contains(game_id) || active.contains_key(game_id));
         Ok(changes)
     }
 }
@@ -125,6 +141,22 @@ mod tests {
         let by_app: bool =
             db.connection()?.query_row("SELECT launched_by_app FROM game_sessions", [], |row| row.get(0))?;
         assert!(by_app);
+        Ok(())
+    }
+
+    #[test]
+    fn a_launched_process_is_forgotten_once_its_session_ends() -> CoreResult<()> {
+        let db = Database::open_in_memory()?;
+        let game_id = library_with_one_game(&db)?;
+        let repository = LibraryRepository::new(&db);
+        let mut tracker = SessionTracker::new();
+        tracker.note_process(LaunchedProcess { game_id, pid: 42, executable: PathBuf::from(r"D:\Emu\ppsspp.exe") });
+        assert_eq!(tracker.launched_processes().len(), 1);
+        tracker.update(&repository, &HashSet::from([game_id]))?;
+        tracker.update(&repository, &HashSet::new())?;
+        assert_eq!(tracker.launched_processes().len(), 1, "kept during the tolerated miss");
+        tracker.update(&repository, &HashSet::new())?;
+        assert!(tracker.launched_processes().is_empty());
         Ok(())
     }
 

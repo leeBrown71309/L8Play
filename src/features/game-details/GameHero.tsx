@@ -91,7 +91,7 @@ export function GameHero({
             <HeroIdentity game={game} />
           </div>
           <div className="l8-hero-meta">
-            <PlatformTag platform={game.platform} tone="stage" />
+            <PlatformTag platform={game.platform} system={game.system} tone="stage" />
             <span>
               {game.archived ? (
                 <>

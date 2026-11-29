@@ -32,6 +32,7 @@ export function useGameActions() {
             xbox: t`through the Xbox app`,
             gog: t`through GOG Galaxy`,
             standalone: t`directly`,
+            emulated: t`through its emulator`,
           }[game.platform];
           notify({
             tone: "neutral",

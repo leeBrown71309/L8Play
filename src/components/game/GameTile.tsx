@@ -52,7 +52,7 @@ export function GameTile({ game, running, loading = false, protection, selected 
           <DsIcon name={action === "play" ? "play" : action === "saves" ? "snapshot" : "download"} size={16} />
         </button>
         <span className="l8-tile-corner pointer-events-none flex items-center gap-2">
-          <PlatformTag platform={game.platform} tone="stage" />
+          <PlatformTag platform={game.platform} system={game.system} tone="stage" />
           <Protection local={protection.local} cloud={protection.cloud} tone="stage" />
         </span>
         <div className="l8-tile-text pointer-events-none">

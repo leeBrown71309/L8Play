@@ -8,6 +8,10 @@ export const queryKeys = {
   hiddenGames: ["games", "hidden"] as const,
   /** Epic and GOG account cards; under `games` so every scan refreshes their last-read outcome. */
   storeAccounts: ["games", "store-accounts"] as const,
+  /** Emulators and their game folders; under `games` so scans refresh their game counts. */
+  emulators: ["games", "emulators"] as const,
+  supportedEmulators: ["supported-emulators"] as const,
+  gameSystems: ["game-systems"] as const,
   runningGames: ["running-games"] as const,
   /** Installed games a saves-only game could be joined to. */
   linkCandidates: (gameId: number) => ["games", gameId, "link-candidates"] as const,

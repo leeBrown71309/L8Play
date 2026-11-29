@@ -1,4 +1,5 @@
 import type { GameSummary } from "@/lib/bindings/GameSummary";
+import type { GameSystem } from "@/lib/bindings/GameSystem";
 import type { Platform } from "@/lib/bindings/Platform";
 
 /**
@@ -29,9 +30,29 @@ interface SampleGame {
   sizeGb: number;
   installed?: boolean;
   favorite?: boolean;
+  /** The console of an emulated game. */
+  system?: GameSystem;
 }
 
 const SAMPLES: SampleGame[] = [
+  {
+    title: "Monster Hunter Freedom Unite",
+    platform: "emulated",
+    system: "psp",
+    id: null,
+    playedHoursAgo: 30,
+    playtimeHours: 212,
+    sizeGb: 0.9,
+  },
+  {
+    title: "Need for Speed - Most Wanted 5-1-0",
+    platform: "emulated",
+    system: "psp",
+    id: null,
+    playedHoursAgo: null,
+    playtimeHours: 3,
+    sizeGb: 0.4,
+  },
   {
     title: "Sekiro: Shadows Die Twice",
     platform: "steam",
@@ -148,6 +169,11 @@ function bulkCount(): number {
   return Number.isInteger(requested) && requested > 0 ? Math.min(requested, 1000) : 0;
 }
 
+function installPathOf(sample: SampleGame): string {
+  if (sample.platform === "emulated") return "D:\\Emulation\\PSP";
+  return sample.platform === "standalone" ? `D:\\Games\\${sample.title}` : `D:\\Library\\${sample.title}`;
+}
+
 export function sampleLibrary(): GameSummary[] {
   const bulk: SampleGame[] = Array.from({ length: bulkCount() }, (_, index) => ({
     title: `Sample game ${index + 1}`,
@@ -169,7 +195,8 @@ export function sampleLibrary(): GameSummary[] {
     lastPlayedAt: sample.playedHoursAgo === null ? null : hoursAgo(sample.playedHoursAgo),
     playtimeSeconds: sample.playtimeHours * 3600,
     sizeBytes: Math.round(sample.sizeGb * 1024 ** 3),
-    installPath: sample.platform === "standalone" ? `D:\\Games\\${sample.title}` : `D:\\Library\\${sample.title}`,
+    installPath: installPathOf(sample),
     artwork: sample.platform === "steam" && sample.id ? steamArt(sample.id) : NO_ART,
+    system: sample.system ?? null,
   }));
 }
